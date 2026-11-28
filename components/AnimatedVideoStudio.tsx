@@ -164,6 +164,30 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
       const hillMat = new T.MeshStandardMaterial({ color: BACKDROP_INFO[stateRef.current.backdrop].hill, roughness: 1 });
       for (let i = 0; i < 5; i++) { const hill = new T.Mesh(new T.SphereGeometry(1, 20, 14), hillMat); hill.scale.set(2.2, 0.8, 0.5); hill.position.set((i - 2) * 2.6, -1.4, -3 - (i % 2)); scene.add(hill); }
       for (let i = 0; i < 5; i++) { const trunk = new T.Mesh(new T.CylinderGeometry(0.08, 0.13, 0.75, 8), new T.MeshStandardMaterial({ color: "#76523c" })); trunk.position.set((i - 2) * 2.2, -0.85, -1.8); scene.add(trunk); const crown = new T.Mesh(new T.SphereGeometry(0.62, 16, 12), new T.MeshStandardMaterial({ color: i % 2 ? "#4d9a76" : "#65ad7d" })); crown.position.set((i - 2) * 2.2, -0.22, -1.8); crown.scale.y = 1.2; scene.add(crown); }
+      const storyEnvironments: import("three").Group[] = [];
+      const cityGroup = new T.Group();
+      for (let i = 0; i < 7; i++) {
+        const building = new T.Mesh(new T.BoxGeometry(0.9, 2.2 + (i % 3) * 0.8, 0.55), new T.MeshStandardMaterial({ color: i % 2 ? "#52678f" : "#3d4c70" }));
+        building.position.set((i - 3) * 1.25, -0.45 + building.geometry.parameters.height / 2, -3.8);
+        cityGroup.add(building);
+      }
+      scene.add(cityGroup); storyEnvironments.push(cityGroup);
+      const tunnelGroup = new T.Group();
+      const tunnelMat = new T.MeshStandardMaterial({ color: "#596477", roughness: 0.9 });
+      for (let i = 0; i < 5; i++) {
+        const arch = new T.Mesh(new T.TorusGeometry(1.5, 0.16, 8, 24, Math.PI), tunnelMat);
+        arch.position.set((i - 2) * 1.45, -0.2, -2.8); arch.rotation.z = Math.PI; tunnelGroup.add(arch);
+      }
+      const track = new T.Mesh(new T.BoxGeometry(8, 0.12, 0.55), new T.MeshStandardMaterial({ color: "#303747" }));
+      track.position.set(0, -1.3, -2.4); tunnelGroup.add(track);
+      scene.add(tunnelGroup); storyEnvironments.push(tunnelGroup);
+      const rescueGroup = new T.Group();
+      const consoleMat = new T.MeshStandardMaterial({ color: "#1e718b", emissive: "#0a5368", emissiveIntensity: 0.7 });
+      for (let i = 0; i < 3; i++) {
+        const panel = new T.Mesh(new T.BoxGeometry(0.9, 1.3, 0.12), consoleMat);
+        panel.position.set((i - 1) * 1.25, 0.15, -2.2); panel.rotation.y = (i - 1) * 0.12; rescueGroup.add(panel);
+      }
+      scene.add(rescueGroup); storyEnvironments.push(rescueGroup);
       const title = makeTextSprite(T, scenes[0]?.title || "Your cartoon story");
       title.position.set(0, 3.55, 0.2); scene.add(title);
       const subtitle = makeTextSprite(T, scenes[0]?.dialogue || scenes[0]?.caption || "A new adventure", true);
@@ -190,9 +214,14 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
           const isJump = /jump|leap|छलांग|कूद/.test(actionText);
           const isWave = /wave|greet|hello|हाथ हिल|अभिवादन/.test(actionText);
           const isRun = /run|sprint|दौड़|भाग/.test(actionText);
-          const isFly = /fly|launch|take.?off|उड़|उड़ान/.test(actionText);
+          const isFly = /fly|launch|take.?off|उड़|उड़ान|land|launches|lands|rescue site/.test(actionText);
+          const isInspect = /scan|inspect|zoom|map|look|देख|स्कैन/.test(actionText);
+          const isHold = /hold|stabil|protect|रोक|संभाल|बचाव/.test(actionText);
           const isWalk = /walk|move|approach|चल|आगे बढ़/.test(actionText);
           const moving = isWalk || isRun || isFly;
+          if (active && isInspect) { heroNow.head.rotation.y = Math.sin(t * 1.8) * 0.28; heroNow.rightArm.rotation.x = -0.75; }
+          else { heroNow.head.rotation.y = 0; heroNow.rightArm.rotation.x = 0; }
+          if (active && isHold) { heroNow.leftArm.rotation.z = -0.95; heroNow.rightArm.rotation.z = 0.95; }
           const cycle = Math.sin(t * (isRun ? 8 : 5));
           heroNow.root.position.x = active && moving ? Math.sin(t * (isRun ? 2.5 : 1.3)) * 0.62 : 0;
           heroNow.root.position.y = -0.2 + (active && isJump ? Math.max(0, Math.sin(t * 3.2)) * 1.05 : active && isFly ? 0.55 + Math.sin(t * 2.2) * 0.12 : active && moving ? Math.abs(cycle) * 0.09 : 0);
@@ -208,7 +237,9 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
           camera.lookAt(camera.position.x * 0.12, 0.45, 0);
         }
         const bg = BACKDROP_INFO[state.backdrop];
-        scene.background = new T.Color(bg.sky);
+        const sceneSkies = ["#657fae", "#26364f", "#315d75"];
+        scene.background = new T.Color(state.recording ? sceneSkies[currentScene] : bg.sky);
+        storyEnvironments.forEach((group, index) => { group.visible = state.recording && index === currentScene; });
         const sceneTitle = scene.children.find((item) => item.userData.kind === "title") as import("three").Sprite | undefined;
         const sceneSubtitle = scene.children.find((item) => item.userData.kind === "subtitle") as import("three").Sprite | undefined;
         if (state.recording && currentScene !== state.sceneIndex) {
