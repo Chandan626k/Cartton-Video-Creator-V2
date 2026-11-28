@@ -29,7 +29,7 @@ function choosePack(topic: string, style: string): StoryPack {
     : /fantasy|magic|dragon|जादू|परी/.test(text) ? 3
     : /superhero|hero|robot|iron\s*man|super\s*man|आयरन मैन/.test(text) ? 4
     : /moral|lesson|ईमानदारी|सीख|पंचतंत्र/.test(text) ? 5
-    : /science|space|planet|solar\\s*system|physics|biology|chemistry|astronomy|विज्ञान|अंतरिक्ष/.test(text) ? 6
+    : /science|space|planet|solar\s*system|physics|biology|chemistry|astronomy|विज्ञान|अंतरिक्ष/.test(text) ? 6
     : /adventure|journey|treasure|खजाना|सफर/.test(text) ? 0
     : null;
   const styleText = style.toLowerCase();
