@@ -1,108 +1,111 @@
 type LocalBrief = { topic: string; style: string; language: string; duration: string };
 
-const languageCopy: Record<string, { hook: string; close: string; music: string }> = {
+type StoryPack = {
+  genre: string;
+  hero: string;
+  want: string;
+  flaw: string;
+  obstacle: string;
+  twist: string;
+  choice: string;
+  payoff: string;
+};
+
+const packs: StoryPack[] = [
+  { genre: "Adventure", hero: "a curious young explorer", want: "find a lost map before the monsoon arrives", flaw: "acts before understanding the danger", obstacle: "a collapsing trail and a misleading clue", twist: "the map is hidden in the one place everyone ignored", choice: "save a trapped rival instead of grabbing the map", payoff: "the rival becomes an ally and the real treasure is discovered together" },
+  { genre: "Mystery", hero: "a sharp-minded young detective", want: "discover who is sending strange messages", flaw: "trusts evidence too quickly", obstacle: "three suspects with convincing alibis", twist: "the messages are warnings from someone inside the investigation", choice: "reveal their own mistake to protect an innocent person", payoff: "the mystery is solved and trust is rebuilt" },
+  { genre: "Comedy", hero: "an overconfident beginner inventor", want: "win the town's invention contest", flaw: "never tests a plan before showing off", obstacle: "a machine that keeps doing the opposite of its job", twist: "the accidental chaos solves a real town problem", choice: "admit the failure and let the neighbours help", payoff: "the team wins a special community prize" },
+  { genre: "Fantasy", hero: "a quiet apprentice with an unusual gift", want: "restore the fading light of their village", flaw: "believes their small gift is useless", obstacle: "a forest that changes whenever someone tells a lie", twist: "the ancient spell responds to honesty, not power", choice: "confess the truth they have been hiding", payoff: "the light returns and the apprentice finds confidence" },
+  { genre: "Superhero", hero: "a young guardian with a powerful suit", want: "protect a crowded city during a blackout", flaw: "tries to solve every problem alone", obstacle: "a chain reaction across the city's rescue systems", twist: "the apparent villain is trying to prevent a larger accident", choice: "work with the rival and trust ordinary people to help", payoff: "the city is safe because everyone contributes" },
+  { genre: "Moral", hero: "a child who finds a lost purse", want: "buy a long-awaited gift", flaw: "is tempted to keep what is not theirs", obstacle: "friends encourage an easy shortcut", twist: "the purse belongs to someone who needs the money urgently", choice: "return it even when nobody is watching", payoff: "the child earns genuine respect and self-respect" },
+  { genre: "Educational", hero: "a playful young science club member", want: "understand why the neighbourhood pond is changing", flaw: "jumps to conclusions", obstacle: "conflicting guesses and incomplete observations", twist: "the cause is a small everyday habit nobody noticed", choice: "collect evidence and invite the community to act", payoff: "the pond begins recovering and the lesson spreads" }
+];
+
+const copy: Record<string, { hook: string; close: string; music: string; labels: string[] }> = {
   Hindi: {
-    hook: "शहर की रात अचानक खतरे के सायरन से गूंज उठी।",
-    close: "क्या हमारा हीरो शहर को बचा पाएगा? अगली कहानी के लिए जुड़े रहिए।",
-    music: "तेज cinematic superhero music, अंत में hopeful finish"
+    hook: "उस दिन सब कुछ सामान्य लग रहा था… फिर अचानक एक ऐसी घटना हुई जिसने सब बदल दिया।",
+    close: "कभी-कभी सबसे बड़ी जीत ताकत से नहीं, सही फैसले से मिलती है।",
+    music: "भावनात्मक cinematic score, तनाव के समय तेज और अंत में hopeful",
+    labels: ["शुरुआत", "लक्ष्य", "मुश्किल", "बड़ा मोड़", "फैसला", "अंजाम"]
   },
   Hinglish: {
-    hook: "Raat ke beech shehar mein danger alarm baj uthta hai.",
-    close: "Kya hamara hero shehar ko bacha payega? Next story ke liye follow karein.",
-    music: "Fast cinematic superhero score with a hopeful finish"
+    hook: "Sab kuch normal lag raha tha… tabhi ek aisi घटना hui jisne sab badal diya.",
+    close: "Kabhi-kabhi sabse badi jeet power se nahi, sahi decision se milti hai.",
+    music: "Emotional cinematic score, tense build and hopeful ending",
+    labels: ["HOOK", "GOAL", "PROBLEM", "TWIST", "BIG DECISION", "PAYOFF"]
   },
   English: {
-    hook: "A midnight emergency sends the entire city into panic.",
-    close: "Will our hero save the city in time? Follow for the next chapter.",
-    music: "Fast cinematic superhero score with a hopeful finish"
-  },
-  Gujarati: {
-    hook: "રાત્રે અચાનક શહેરમાં જોખમના સાયરન વાગવા લાગે છે.",
-    close: "શું આપણો હીરો શહેરને બચાવી શકશે? આગળની વાર્તા માટે જોડાયેલા રહો.",
-    music: "રોમાંચક સિનેમેટિક સુપરહીરો સંગીત"
-  },
-  Marathi: {
-    hook: "मध्यरात्री शहरात धोक्याचे सायरन वाजू लागतात.",
-    close: "आपला हिरो शहराला वाचवू शकेल का? पुढील कथेसाठी जोडलेले राहा.",
-    music: "वेगवान सिनेमॅटिक सुपरहिरो संगीत"
+    hook: "It was an ordinary day… until one unexpected event changed everything.",
+    close: "Sometimes the biggest victory comes from the right choice, not the greatest power.",
+    music: "Emotional cinematic score with a tense build and hopeful ending",
+    labels: ["HOOK", "THE GOAL", "THE OBSTACLE", "THE REVEAL", "THE CHOICE", "PAYOFF"]
   }
 };
 
-function makeScenes(topic: string, language: string) {
-  const hi = language === "Hindi";
-  const en = language === "English";
-  const hinglish = language === "Hinglish";
-  const ironMan = /iron\s*man|आयरन\s*मैन/i.test(topic);
+function choosePack(topic: string, style: string): StoryPack {
+  const text = (topic + " " + style).toLowerCase();
+  const index = /mystery|detective| रहस्य|जासूस/.test(text) ? 1
+    : /comedy|funny|मजेदार|हास्य/.test(text) ? 2
+    : /fantasy|magic|dragon|जादू|परी/.test(text) ? 3
+    : /superhero|hero|robot|iron man|super man|आयरन मैन/.test(text) ? 4
+    : /moral|lesson|ईमानदारी|सीख|पंचतंत्र/.test(text) ? 5
+    : /science|space|planet|education|विज्ञान|अंतरिक्ष/.test(text) ? 6
+    : /adventure|journey|treasure|खजाना|सफर/.test(text) ? 0
+    : Math.abs([...topic].reduce((n, c) => n + c.charCodeAt(0), 0)) % packs.length;
+  return packs[index];
+}
 
-  if (ironMan) {
-    if (en) return [
-      ["HOOK", "00:00–00:06", "A wave of rogue security drones dives toward a crowded city bridge.", "Iron Man hears the emergency alert inside his workshop and launches into the night.", "CITY UNDER ATTACK"],
-      ["THE HERO", "00:06–00:15", "Inside the suit, warning lights flash as the hero scans the bridge.", "He spots a damaged support beam and realizes the drones are only a distraction.", "A TRAP?"],
-      ["THE PLAN", "00:15–00:27", "Iron Man projects a holographic map and redirects the drones away from the crowd.", "Instead of fighting blindly, he uses a clever signal to draw the machines toward an empty rooftop.", "THINK. THEN ACT."],
-      ["CLIMAX", "00:27–00:42", "The lead drone locks onto the suit. Iron Man uses a controlled energy burst to disable its control core.", "The drones power down one by one. The bridge is safe, and the people cheer.", "THREAT DISABLED"],
-      ["ENDING", "00:42–00:50", "Iron Man lands gently as sunrise touches the skyline.", "Being a hero is not only about powerful armor. It is about using intelligence and courage to protect others.", "COURAGE + INTELLIGENCE"]
-    ];
-    if (hinglish) return [
-      ["HOOK", "00:00–00:06", "Raat ke waqt city bridge par rogue drones attack kar dete hain.", "Iron Man ko workshop mein emergency alert milta hai aur woh turant suit pehenkar launch karta hai.", "CITY IN DANGER"],
-      ["THE HERO", "00:06–00:15", "Suit ke HUD par warning lights blink karti hain. Iron Man bridge scan karta hai.", "Use pata chalta hai ki drones ka attack sirf distraction hai; bridge ka support beam damage ho raha hai.", "YEH EK TRAP HAI?"],
-      ["THE PLAN", "00:15–00:27", "Iron Man holographic map banakar drones ko crowd se door guide karta hai.", "Blind fight karne ke bajay woh smart signal se drones ko empty rooftop ki taraf kheenchta hai.", "SMART PLAN"],
-      ["CLIMAX", "00:27–00:42", "Lead drone suit par lock karta hai. Iron Man precise energy burst se control core disable karta hai.", "Ek-ek karke drones band ho jaate hain aur bridge safe ho jata hai.", "THREAT DISABLED"],
-      ["ENDING", "00:42–00:50", "Sunrise ke saath Iron Man city skyline par land karta hai.", "Hero banna sirf powerful suit pehenna nahi, intelligence aur courage se logon ki raksha karna hai.", "COURAGE + INTELLIGENCE"]
-    ];
-    if (hi) return [
-      ["शहर पर हमला", "00:00–00:06", "रात के समय कई अनियंत्रित ड्रोन एक व्यस्त पुल पर हमला कर देते हैं।", "आयरन मैन को अपनी वर्कशॉप में आपातकालीन संदेश मिलता है। वह तुरंत अपना कवच पहनकर उड़ान भरता है।", "शहर खतरे में है!"],
-      ["खतरे की असली वजह", "00:06–00:15", "आयरन मैन अपने हेलमेट के डिस्प्ले से पुल और ड्रोन को स्कैन करता है।", "उसे पता चलता है कि ड्रोन लोगों का ध्यान भटका रहे हैं, जबकि पुल का एक मजबूत सहारा टूटने वाला है।", "यह एक जाल है!"],
-      ["समझदारी भरी योजना", "00:15–00:27", "आयरन मैन एक होलोग्राम मैप बनाकर ड्रोन की दिशा बदलता है।", "वह बिना अंधाधुंध लड़ाई किए एक खास सिग्नल से सभी ड्रोन को खाली इमारत की छत की ओर ले जाता है।", "ताकत से पहले दिमाग"],
-      ["आखिरी मुकाबला", "00:27–00:42", "सबसे बड़ा ड्रोन आयरन मैन पर निशाना साधता है। वह सही समय पर नियंत्रित ऊर्जा किरण छोड़ता है।", "ड्रोन का कंट्रोल सिस्टम बंद हो जाता है। बाकी ड्रोन भी रुक जाते हैं और पुल पर फंसे लोग सुरक्षित बच जाते हैं।", "खतरा खत्म!"],
-      ["हीरो की सीख", "00:42–00:50", "सूरज उगते समय आयरन मैन शहर की छत पर उतरता है।", "असली हीरो सिर्फ ताकतवर कवच से नहीं बनता। दूसरों की रक्षा के लिए बुद्धि और साहस का सही इस्तेमाल करना ही बहादुरी है।", "बुद्धि + साहस = हीरो"]
-    ];
-    return [
-      ["HOOK", "00:00–00:06", languageCopy[language]?.hook ?? languageCopy.Hindi.hook, "Iron Man receives an emergency signal and flies toward the city.", "CITY IN DANGER"],
-      ["DISCOVERY", "00:06–00:15", "Iron Man scans the danger and discovers a hidden threat.", "He understands that quick thinking matters more than a reckless fight.", "FIND THE REAL THREAT"],
-      ["THE PLAN", "00:15–00:27", "A holographic plan appears around the hero.", "He uses a clever strategy to move danger away from innocent people.", "SMARTER, NOT STRONGER"],
-      ["CLIMAX", "00:27–00:42", "The final machine targets the armor.", "Iron Man disables its control system and saves the city.", "CITY SAFE"],
-      ["ENDING", "00:42–00:50", "The hero watches the sunrise over the city.", "Courage and intelligence make a true hero.", "A HERO'S LESSON"]
-    ];
-  }
-
-  return [
-    ["HOOK", "00:00–00:06", languageCopy[language]?.hook ?? languageCopy.Hindi.hook, "Show the main subject: " + topic + ".", topic.toUpperCase()],
-    ["SETUP", "00:06–00:15", "Introduce the main character, place and goal connected to " + topic + ".", "Show what the character wants and what is stopping them.", "THE CHALLENGE"],
-    ["RISING ACTION", "00:15–00:27", "The first attempt does not go as planned. A new obstacle appears.", "The character studies the problem and tries a different approach to " + topic + ".", "A NEW PLAN"],
-    ["CLIMAX", "00:27–00:42", "The biggest challenge arrives. Use close-ups, movement and clear visual stakes.", "The character takes a brave, specific action and changes the outcome.", "THE TURNING POINT"],
-    ["ENDING", "00:42–00:50", "Show the result and the character's reaction.", languageCopy[language]?.close ?? languageCopy.Hindi.close, "THE END"]
-  ];
+function localize(language: string, en: string, hi: string, hinglish: string): string {
+  if (language === "Hindi") return hi;
+  if (language === "Hinglish") return hinglish;
+  return en;
 }
 
 export function buildLocalScript({ topic, style, language, duration }: LocalBrief): string {
   const t = topic.trim();
-  const scenes = makeScenes(t, language);
+  const pack = choosePack(t, style);
+  const c = copy[language] ?? copy.English;
   const isHindi = language === "Hindi";
   const styleGuide = style === "Cartoon story"
-    ? (isHindi ? "2D कार्टून फिल्म लुक, consistent character design, expressive poses, cinematic lighting और smooth camera movement।" : "2D animated cartoon film look, consistent character design, expressive poses, cinematic lighting and smooth camera movement.")
-    : (isHindi ? "साफ 2D illustrated visuals, readable composition, expressive character और smooth camera movement।" : "Clean 2D illustrated visuals, readable composition, expressive characters and smooth camera movement.");
-  const scale = duration === "1–3 minutes" ? "Expand each scene with 2–3 extra action beats and longer dialogue." : duration === "3–5 minutes" ? "Expand each scene into a detailed sequence with multiple shots, reactions and dialogue." : "Keep the story concise for a short video.";
-  const title = /iron\s*man|आयरन\s*मैन/i.test(t) ? (isHindi ? "आयरन मैन: शहर पर ड्रोन हमला" : "Iron Man: Attack of the Rogue Drones") : t;
+    ? (isHindi ? "2D कार्टून फिल्म लुक, हर दृश्य में एक जैसे किरदार, expressive चेहरे, cinematic lighting और smooth camera movement।" : "2D animated film look, consistent character model, expressive faces, cinematic lighting and smooth camera movement.")
+    : (isHindi ? "साफ illustrated visuals, मजबूत composition, expressive characters और readable action।" : "Clean illustrated visuals, strong composition, expressive characters and readable action.");
+  const title = localize(language, "The Secret Behind " + t, t + " के पीछे का रहस्य", t + " ke peeche ka raaz");
+  const scenes = [
+    { beat: c.labels[0], visual: localize(language, "A close-up reveals a strange clue connected to " + t + ".", " " + t + " से जुड़ा एक रहस्यमय सुराग दिखाई देता है।", t + " se juda ek mysterious clue saamne aata hai."), action: c.hook },
+    { beat: c.labels[1], visual: localize(language, "Introduce " + pack.hero + " in a vivid location.", pack.hero + " का परिचय एक जीवंत जगह पर दें।", pack.hero + " ko ek lively location mein introduce karein."), action: localize(language, "The character wants to " + pack.want + ". But their weakness is that they " + pack.flaw + ".", "किरदार का लक्ष्य है: " + pack.want + "। लेकिन उसकी कमजोरी है कि वह " + pack.flaw + "।", "Character ka goal hai " + pack.want + ". Lekin uski weakness hai ki woh " + pack.flaw + ".") },
+    { beat: c.labels[2], visual: localize(language, "The obstacle becomes visible; use quick cuts and reaction shots.", "बाधा सामने आती है; तेज कट और reaction shots दिखाएं।", "Obstacle saamne aata hai; quick cuts aur reaction shots use karein."), action: localize(language, "The plan fails because of " + pack.obstacle + ". The character must rethink the approach.", "योजना " + pack.obstacle + " के कारण विफल हो जाती है। अब किरदार को नया रास्ता सोचना होगा।", "Plan fail hota hai: " + pack.obstacle + ". Ab character ko naya approach sochna hoga.") },
+    { beat: c.labels[3], visual: localize(language, "A dramatic reveal reframes what the audience thought was happening.", "एक नाटकीय खुलासा दर्शकों की अब तक की सोच बदल देता है।", "Ek dramatic reveal audience ki soch badal deta hai."), action: localize(language, "The surprising truth: " + pack.twist + ".", "चौंकाने वाला सच: " + pack.twist + "।", "Unexpected truth: " + pack.twist + ".") },
+    { beat: c.labels[4], visual: localize(language, "Hold on the hero's face, then move into the decisive action.", "किरदार के चेहरे पर ठहरें, फिर निर्णायक action दिखाएं।", "Hero ke expression par hold karein, phir decisive action dikhayein."), action: localize(language, "At the turning point, the character chooses to " + pack.choice + ".", "निर्णायक पल में किरदार फैसला करता है: " + pack.choice + "।", "Turning point par character choose karta hai: " + pack.choice + ".") },
+    { beat: c.labels[5], visual: localize(language, "Show the consequence, a warm reaction and a memorable final frame.", "नतीजा, भावनात्मक प्रतिक्रिया और यादगार अंतिम दृश्य दिखाएं।", "Result, emotional reaction aur ek memorable final frame dikhayein."), action: localize(language, "The result: " + pack.payoff + ". " + c.close, "नतीजा: " + pack.payoff + "। " + c.close, "Result: " + pack.payoff + ". " + c.close) }
+  ];
+  const durationNote = duration === "1–3 minutes"
+    ? localize(language, "Expand every beat into 2–3 shots with character reactions and short dialogue.", "हर beat को 2–3 shots, reactions और छोटे संवादों के साथ विस्तार दें।", "Har beat ko 2–3 shots, reactions aur short dialogues ke saath expand karein.")
+    : duration === "3–5 minutes"
+      ? localize(language, "Add sub-scenes, a character interaction and a second failed attempt before the reveal.", "खुलासे से पहले छोटे दृश्य, किरदारों की बातचीत और एक असफल दूसरा प्रयास जोड़ें।", "Reveal se pehle sub-scenes, character interaction aur ek second failed attempt add karein.")
+      : localize(language, "Keep each beat focused; remove any shot that does not move the plot forward.", "हर दृश्य को केंद्रित रखें; जो shot कहानी आगे न बढ़ाए उसे हटाएं।", "Har beat focused rakhein; jo shot plot aage na badhaye use hata dein.");
   return [
     "TITLE: " + title,
-    "CONCEPT: " + (isHindi ? "एक मौलिक " : "An original ") + style + " story based on: " + t,
-    "CREATION MODE: Local Engine — generated without an AI API call",
-    "LANGUAGE: " + language + " | DURATION: " + duration,
+    "TOPIC: " + t,
+    "GENRE ENGINE: " + pack.genre,
+    "CREATION MODE: Local Writer Brain — no AI API call",
+    "LANGUAGE: " + language + " | TARGET DURATION: " + duration,
     "STYLE GUIDE: " + styleGuide,
-    "STORY ARC: Hook → Threat → Plan → Climax → Resolution",
+    "STORY DNA: Goal → flaw → obstacle → reveal → meaningful choice → emotional payoff",
     "",
     ...scenes.flatMap((s, i) => [
-      "SCENE " + (i + 1) + " — " + s[0] + " [" + s[1] + "]",
-      "VISUAL: " + s[2] + " " + styleGuide,
-      "ACTION / VOICEOVER: " + s[3],
-      "ON-SCREEN TEXT: " + s[4],
-      "CAMERA: " + (i === 0 ? "Wide establishing shot, then fast push-in." : i === 3 ? "Dynamic tracking shot, close-up on the decisive action." : "Medium shot, expressive reaction, gentle camera movement."),
-      "SFX: " + (i === 0 ? "Emergency alert and rising whoosh." : i === 3 ? "Energy pulse, mechanical shutdown, crowd cheer." : "Soft cinematic movement and ambient city sound."),
+      "SCENE " + (i + 1) + " — " + s.beat,
+      "VISUAL: " + s.visual + " " + styleGuide,
+      "ACTION / VOICEOVER: " + s.action,
+      "DIALOGUE: " + (i === 4 ? localize(language, "“I know what I have to do.”", "“मुझे पता है कि अब क्या करना है।”", "“Ab mujhe pata hai kya karna hai.”") : localize(language, "Use one short, natural character line if the moment needs it.", "जरूरत हो तो एक छोटा और स्वाभाविक संवाद रखें।", "Zarurat ho to ek short, natural dialogue rakhein.")),
+      "ON-SCREEN TEXT: " + (i === 0 ? t.toUpperCase() : s.beat.toUpperCase()),
+      "CAMERA: " + (i === 0 ? "Extreme close-up → wide reveal." : i === 3 ? "Slow push-in, then a reveal cut." : i === 4 ? "Close-up → decisive tracking shot." : "Medium shot with expressive reaction and gentle movement."),
+      "SFX: " + (i === 0 ? "Mystery sting and soft whoosh." : i === 3 ? "Rising impact and short silence before reveal." : i === 4 ? "Action hit synced to the choice." : "Light ambience and scene-specific movement."),
       ""
     ]),
-    "MUSIC: " + (languageCopy[language]?.music ?? languageCopy.Hindi.music) + ". Keep narration clear and music low.",
-    "EDITING: Match cuts to action, animate captions, use consistent character proportions and color palette.",
-    "DURATION NOTE: " + scale,
-    "PRODUCTION NOTE: Original fan-style story draft. Review character rights and platform policies before commercial publication."
+    "MUSIC: " + c.music + ". Keep narration clear and music below dialogue.",
+    "EDITING: Clear cause-and-effect between scenes, consistent character design, readable captions, purposeful transitions.",
+    "DURATION PLAN: " + durationNote,
+    "WRITER BRAIN QUALITY CHECK: One clear goal ✓ escalating obstacle ✓ meaningful reveal ✓ active hero choice ✓ consequence/payoff ✓",
+    "ORIGINALITY NOTE: This is a locally assembled original draft pattern, not a copied online story. Use original characters and verify rights before commercial use."
   ].join("\n");
 }
