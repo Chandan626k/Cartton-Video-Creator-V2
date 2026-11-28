@@ -21,15 +21,15 @@ const BACKDROP_INFO: Record<Backdrop, { name: string; sky: string; ground: strin
 };
 
 function parseScenes(script: string): StoryScene[] {
-  const chunks = script.split(/(?=SCENE\\s+\\d+\\s*\\[)/i).filter((part) => /^SCENE\\s+\\d+/i.test(part.trim()));
+  const chunks = script.split(/(?=SCENE\s+\d+\s*\[)/i).filter((part) => /^SCENE\s+\d+/i.test(part.trim()));
   const parsed = chunks.map((chunk, index) => {
-    const lines = chunk.split("\\n").map((line) => line.trim());
-    const header = lines[0]?.match(/^SCENE\\s+\\d+\\s*\\[[^\\]]+\\]\\s*[—-]\\s*(.*)$/i);
+    const lines = chunk.split("\n").map((line) => line.trim());
+    const header = lines[0]?.match(/^SCENE\s+\d+\s*\[[^\]]+\]\s*[—-]\s*(.*)$/i);
     const field = (name: string) => lines.find((line) => line.toLowerCase().startsWith(name.toLowerCase() + ":"))?.slice(name.length + 1).trim() ?? "";
     return { title: header?.[1] || `Scene ${index + 1}`, visual: field("VISUAL"), action: field("ACTION / VOICEOVER") || field("ACTION"), dialogue: field("DIALOGUE"), caption: field("ON-SCREEN TEXT") || header?.[1] || `Scene ${index + 1}` };
   });
   if (parsed.length) return parsed.slice(0, 6);
-  const title = script.match(/^TITLE:\\s*(.+)$/im)?.[1]?.trim() || "A new adventure";
+  const title = script.match(/^TITLE:\s*(.+)$/im)?.[1]?.trim() || "A new adventure";
   return Array.from({ length: 6 }, (_, i) => ({ title: ["The big idea", "A new friend", "The challenge", "A surprising clue", "The brave choice", "A happy ending"][i], visual: title, action: title, dialogue: "", caption: title }));
 }
 
@@ -42,7 +42,7 @@ function makeTextSprite(T: typeof import("three"), text: string, small = false) 
   ctx.fillStyle = "#ffffff";
   ctx.font = small ? "bold 48px Arial" : "bold 56px Arial";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  const words = text.split(/\\s+/); let line = ""; const lines: string[] = [];
+  const words = text.split(/\s+/); let line = ""; const lines: string[] = [];
   for (const word of words) { const next = line ? line + " " + word : word; if (ctx.measureText(next).width > 920 && line) { lines.push(line); line = word; } else line = next; }
   if (line) lines.push(line);
   lines.slice(0, small ? 1 : 2).forEach((value, i, arr) => ctx.fillText(value, 512, canvas.height / 2 + (i - (arr.length - 1) / 2) * 64));
