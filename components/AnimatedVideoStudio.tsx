@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Group, WebGLRenderer, Scene as ThreeScene } from "three";
+import type { WebGLRenderer, Scene as ThreeScene } from "three";
 
 type StoryScene = { title: string; visual: string; action: string; dialogue: string; caption: string };
 type CharacterId = "milo" | "robo" | "luna";
@@ -130,8 +130,8 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
 
   useEffect(() => {
     let disposed = false;
-    let startedAt = performance.now();
-    let recordStartedAt = 0;
+    const startedAt = performance.now();
+    const recordStartedAt = 0;
     let T: typeof import("three");
     async function setup() {
       T = await import("three");
