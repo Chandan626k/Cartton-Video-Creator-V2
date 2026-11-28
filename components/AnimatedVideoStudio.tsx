@@ -131,7 +131,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
   useEffect(() => {
     let disposed = false;
     const startedAt = performance.now();
-    const recordStartedAt = 0;
+    const recordStartedAtRef = { current: 0 };
     let T: typeof import("three");
     async function setup() {
       T = await import("three");
@@ -164,9 +164,9 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
         if (disposed) return;
         const elapsed = (now - startedAt) / 1000;
         const state = stateRef.current;
-        const currentScene = state.recording ? Math.min(scenes.length - 1, Math.floor(((now - recordStartedAt) / 1000) / (45 / scenes.length))) : state.sceneIndex;
+        const currentScene = state.recording ? Math.min(scenes.length - 1, Math.floor(((now - recordStartedAtRef.current) / 1000) / (45 / scenes.length))) : state.sceneIndex;
         if (state.recording) {
-          const p = Math.min(100, Math.floor(((now - recordStartedAt) / 1000 / 45) * 100));
+          const p = Math.min(100, Math.floor(((now - recordStartedAtRef.current) / 1000 / 45) * 100));
           setProgress(p);
           if (p >= 100) { stateRef.current.recording = false; recorderRef.current?.stop(); setRecording(false); setPlaying(false); }
         }
@@ -250,7 +250,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
     const mimeType = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((type) => MediaRecorder.isTypeSupported(type));
     if (!mimeType) { setError("No supported WebM encoder was found in this browser."); return; }
     setError(""); setVideoUrl(""); setProgress(0); setSceneIndex(0);
-    stateRef.current.sceneIndex = 0; stateRef.current.recording = true; stateRef.current.playing = true;
+    stateRef.current.sceneIndex = 0; recordStartedAtRef.current = performance.now(); stateRef.current.recording = true; stateRef.current.playing = true;
     const stream = canvas.captureStream(24);
     const recorder = new MediaRecorder(stream, { mimeType });
     recorderRef.current = recorder; chunksRef.current = [];
