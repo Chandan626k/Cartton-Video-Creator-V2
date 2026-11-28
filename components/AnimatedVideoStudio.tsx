@@ -208,7 +208,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
           const sceneStart = currentScene * (12 / scenes.length);
           const sceneTime = Math.max(0, (now - recordStartedAtRef.current) / 1000 - sceneStart);
           const t = active ? sceneTime : 0;
-          const actionText = (scenes[currentScene]?.action || "").toLowerCase();
+          const actionText = [scenes[currentScene]?.title, scenes[currentScene]?.visual, scenes[currentScene]?.action, scenes[currentScene]?.dialogue, scenes[currentScene]?.caption].filter(Boolean).join(" ").toLowerCase();
           const isJump = /jump|leap|छलांग|कूद/.test(actionText);
           const isWave = /wave|greet|hello|हाथ हिल|अभिवादन/.test(actionText);
           const isRun = /run|sprint|दौड़|भाग/.test(actionText);
