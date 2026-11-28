@@ -12,7 +12,8 @@ const packs: StoryPack[] = [
   { genre: "Fantasy", hero: "a quiet apprentice with an unusual gift", want: "restore the fading light of their village", flaw: "believing their small gift is useless", obstacle: "a forest that changes whenever someone tells a lie", twist: "the ancient spell responds to honesty, not power", choice: "confess the truth they have been hiding", payoff: "the light returns and the apprentice finds confidence" },
   { genre: "Superhero", hero: "a young guardian with a powerful suit", want: "protect a crowded city during a blackout", flaw: "trying to solve every problem alone", obstacle: "a chain reaction across the city's rescue systems", twist: "the apparent villain is trying to prevent a larger accident", choice: "work with the rival and trust ordinary people to help", payoff: "the city is safe because everyone contributes" },
   { genre: "Moral", hero: "a child who finds a lost purse", want: "buy a long-awaited gift", flaw: "keeping something that is not theirs", obstacle: "friends encouraging an easy shortcut", twist: "the purse belongs to someone who urgently needs the money", choice: "return it even when nobody is watching", payoff: "the child earns genuine respect and self-respect" },
-  { genre: "Educational", hero: "a playful young science club member", want: "understand why the neighbourhood pond is changing", flaw: "jumping to conclusions", obstacle: "conflicting guesses and incomplete observations", twist: "the cause is a small everyday habit nobody noticed", choice: "collect evidence and invite the community to act", payoff: "the pond begins recovering and the lesson spreads" }
+  { genre: "Educational", hero: "a playful young science club member", want: "understand why the neighbourhood pond is changing", flaw: "jumping to conclusions", obstacle: "conflicting guesses and incomplete observations", twist: "the cause is a small everyday habit nobody noticed", choice: "collect evidence and invite the community to act", payoff: "the pond begins recovering and the lesson spreads" },
+  { genre: "Explainer", hero: "a curious learner", want: "find a clear answer to an important everyday question", flaw: "accepting the first explanation without checking it", obstacle: "conflicting claims and incomplete information", twist: "one overlooked fact connects the clues", choice: "check reliable evidence and explain the idea simply", payoff: "the answer becomes clear and helps others make a better decision" }
 ];
 
 const copy: Record<string, { hook: string; close: string; music: string; labels: string[] }> = {
@@ -28,11 +29,11 @@ function choosePack(topic: string, style: string): StoryPack {
     : /fantasy|magic|dragon|जादू|परी/.test(text) ? 3
     : /superhero|hero|robot|iron\s*man|super\s*man|आयरन मैन/.test(text) ? 4
     : /moral|lesson|ईमानदारी|सीख|पंचतंत्र/.test(text) ? 5
-    : /science|space|planet|education|विज्ञान|अंतरिक्ष/.test(text) ? 6
+    : /science|space|planet|solar\\s*system|physics|biology|chemistry|astronomy|विज्ञान|अंतरिक्ष/.test(text) ? 6
     : /adventure|journey|treasure|खजाना|सफर/.test(text) ? 0
     : null;
   const styleText = style.toLowerCase();
-  const styleIndex = /explainer|educational|faceless facts/.test(styleText) ? 6
+  const styleIndex = /explainer|educational|faceless facts/.test(styleText) ? 7
     : /motivational/.test(styleText) ? 5
     : /cartoon story/.test(styleText) ? 0
     : null;
