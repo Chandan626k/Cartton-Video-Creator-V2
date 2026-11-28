@@ -41,8 +41,6 @@ function localize(language: string, en: string, hi: string, hinglish: string): s
 }
 
 function ironManScenes(language: string) {
-  const hindi = language === "Hindi";
-  const hinglish = language === "Hinglish";
   const line = (en: string, hi: string, hn: string) => localize(language, en, hi, hn);
   return [
     { beat: line("THE BLACKOUT", "शहर में अंधेरा", "CITY BLACKOUT"), visual: line("Tony Stark looks up as every tower light across the city switches off. His workshop screens flash with emergency alerts.", "टोनी स्टार्क देखते हैं कि शहर की सारी इमारतों की रोशनी बुझ गई है। वर्कशॉप की स्क्रीन पर खतरे के अलर्ट चमकते हैं।", "Tony Stark dekhta hai ki city ki saari lights band ho gayi hain. Workshop screens par emergency alerts flash hote hain."), action: line("A citywide blackout traps a train inside a tunnel. Tony launches in the Iron Man suit to reach the rescue site.", "पूरे शहर की बिजली गुल होने से एक ट्रेन सुरंग में फँस जाती है। टोनी आयरन मैन सूट पहनकर बचाव के लिए निकलते हैं।", "Citywide blackout se ek train tunnel mein phans jaati hai. Tony Iron Man suit pehenkar rescue ke liye nikalta hai.") },
