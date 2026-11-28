@@ -28,7 +28,17 @@ function parseScenes(script: string): StoryScene[] {
     const field = (name: string) => lines.find((line) => line.toLowerCase().startsWith(name.toLowerCase() + ":"))?.slice(name.length + 1).trim() ?? "";
     return { title: header?.[1] || `Scene ${index + 1}`, visual: field("VISUAL"), action: field("ACTION / VOICEOVER") || field("ACTION"), dialogue: field("DIALOGUE"), caption: field("ON-SCREEN TEXT") || header?.[1] || `Scene ${index + 1}` };
   });
-  if (parsed.length) return parsed.slice(0, 6);
+  if (parsed.length) {
+    // Pair the six writer scenes into three four-second story beats.
+    const groups = [parsed.slice(0, 2), parsed.slice(2, 4), parsed.slice(4, 6)].filter((group) => group.length);
+    return groups.map((group) => ({
+      title: group.map((item) => item.title).join(" • "),
+      visual: group.map((item) => item.visual).join(" "),
+      action: group.map((item) => item.action).join(" "),
+      dialogue: group.map((item) => item.dialogue).filter(Boolean).join(" "),
+      caption: group.map((item) => item.caption).filter(Boolean).join(" • ")
+    }));
+  }
   const title = script.match(/^TITLE:\s*(.+)$/im)?.[1]?.trim() || "A new adventure";
   return Array.from({ length: 6 }, (_, i) => ({ title: ["The big idea", "A new friend", "The challenge", "A surprising clue", "The brave choice", "A happy ending"][i], visual: title, action: title, dialogue: "", caption: title }));
 }
@@ -164,24 +174,38 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
         if (disposed) return;
         const elapsed = (now - startedAt) / 1000;
         const state = stateRef.current;
-        const currentScene = state.recording ? Math.min(scenes.length - 1, Math.floor(((now - recordStartedAtRef.current) / 1000) / (45 / scenes.length))) : state.sceneIndex;
+        const currentScene = state.recording ? Math.min(scenes.length - 1, Math.floor(((now - recordStartedAtRef.current) / 1000) / (12 / scenes.length))) : state.sceneIndex;
         if (state.recording) {
-          const p = Math.min(100, Math.floor(((now - recordStartedAtRef.current) / 1000 / 45) * 100));
+          const p = Math.min(100, Math.floor(((now - recordStartedAtRef.current) / 1000 / 12) * 100));
           setProgress(p);
-          if (p >= 100) { stateRef.current.recording = false; recorderRef.current?.stop(); setRecording(false); setPlaying(false); }
+          if (p >= 100) { stateRef.current.recording = false; if (recorderRef.current?.state === "recording") recorderRef.current.stop(); setRecording(false); setPlaying(false); }
         }
         const heroNow = heroRef.current;
         if (heroNow) {
           const active = state.playing || state.recording;
-          const t = active ? elapsed : 0;
-          heroNow.root.position.x = active ? Math.sin(t * 1.1) * 0.22 : 0;
-          heroNow.root.position.y = -0.2 + (active ? Math.abs(Math.sin(t * 4.4)) * 0.13 : 0);
-          heroNow.root.rotation.y = Math.sin(t * 1.1) * 0.12;
-          heroNow.leftArm.rotation.z = active ? Math.sin(t * 5) * 0.48 - 0.2 : -0.12;
-          heroNow.rightArm.rotation.z = active ? -Math.sin(t * 5) * 0.48 + 0.2 : 0.12;
-          heroNow.leftLeg.rotation.x = active ? Math.sin(t * 5) * 0.35 : 0;
-          heroNow.rightLeg.rotation.x = active ? -Math.sin(t * 5) * 0.35 : 0;
+          const sceneStart = currentScene * (12 / scenes.length);
+          const sceneTime = Math.max(0, (now - recordStartedAtRef.current) / 1000 - sceneStart);
+          const t = active ? sceneTime : 0;
+          const actionText = (scenes[currentScene]?.action || "").toLowerCase();
+          const isJump = /jump|leap|छलांग|कूद/.test(actionText);
+          const isWave = /wave|greet|hello|हाथ हिल|अभिवादन/.test(actionText);
+          const isRun = /run|sprint|दौड़|भाग/.test(actionText);
+          const isFly = /fly|launch|take.?off|उड़|उड़ान/.test(actionText);
+          const isWalk = /walk|move|approach|चल|आगे बढ़/.test(actionText);
+          const moving = isWalk || isRun || isFly;
+          const cycle = Math.sin(t * (isRun ? 8 : 5));
+          heroNow.root.position.x = active && moving ? Math.sin(t * (isRun ? 2.5 : 1.3)) * 0.62 : 0;
+          heroNow.root.position.y = -0.2 + (active && isJump ? Math.max(0, Math.sin(t * 3.2)) * 1.05 : active && isFly ? 0.55 + Math.sin(t * 2.2) * 0.12 : active && moving ? Math.abs(cycle) * 0.09 : 0);
+          heroNow.root.rotation.y = active && moving ? Math.sin(t * 1.4) * 0.18 : 0;
+          heroNow.leftArm.rotation.z = active && isWave ? -1.45 + Math.sin(t * 7) * 0.28 : active && moving ? cycle * 0.42 : -0.12;
+          heroNow.rightArm.rotation.z = active && isWave ? 0.15 : active && moving ? -cycle * 0.42 : 0.12;
+          heroNow.leftLeg.rotation.x = active && moving ? cycle * 0.42 : 0;
+          heroNow.rightLeg.rotation.x = active && moving ? -cycle * 0.42 : 0;
           if (state.expression === "surprised") heroNow.head.rotation.x = Math.sin(t * 2) * 0.08;
+          const cameraTargetX = currentScene === 1 ? 0.7 : currentScene === 2 ? -0.45 : 0;
+          camera.position.x += (cameraTargetX - camera.position.x) * 0.035;
+          camera.position.z += ((currentScene === 2 ? 7.7 : 8.7) - camera.position.z) * 0.035;
+          camera.lookAt(camera.position.x * 0.12, 0.45, 0);
         }
         const bg = BACKDROP_INFO[state.backdrop];
         scene.background = new T.Color(bg.sky);
@@ -249,13 +273,14 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
     if (!canvas || typeof MediaRecorder === "undefined" || !canvas.captureStream) { setError("Video recording is not supported in this browser. Try an updated Chrome browser."); return; }
     const mimeType = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((type) => MediaRecorder.isTypeSupported(type));
     if (!mimeType) { setError("No supported WebM encoder was found in this browser."); return; }
+    if (recorderRef.current?.state === "recording") return;
     setError(""); setVideoUrl(""); setProgress(0); setSceneIndex(0);
     stateRef.current.sceneIndex = 0; recordStartedAtRef.current = performance.now(); stateRef.current.recording = true; stateRef.current.playing = true;
     const stream = canvas.captureStream(24);
     const recorder = new MediaRecorder(stream, { mimeType });
     recorderRef.current = recorder; chunksRef.current = [];
     recorder.ondataavailable = (event) => { if (event.data.size) chunksRef.current.push(event.data); };
-    recorder.onerror = () => { setError("Recording failed. Please try again."); stateRef.current.recording = false; setRecording(false); };
+    recorder.onerror = () => { setError("Recording failed. Please try again."); stateRef.current.recording = false; stateRef.current.playing = false; setRecording(false); setPlaying(false); stream.getTracks().forEach((track) => track.stop()); };
     recorder.onstop = () => {
       const blob = new Blob(chunksRef.current, { type: mimeType });
       if (blob.size) setVideoUrl(URL.createObjectURL(blob)); else setError("The exported video was empty.");
@@ -264,7 +289,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
     };
     recorder.start(1000); setRecording(true);
     const started = performance.now();
-    const tick = () => { if (!stateRef.current.recording) return; if ((performance.now() - started) / 1000 >= 45) { stateRef.current.recording = false; recorder.stop(); return; } requestAnimationFrame(tick); };
+    const tick = () => { if (!stateRef.current.recording) return; if ((performance.now() - started) / 1000 >= 12) { stateRef.current.recording = false; if (recorder.state === "recording") recorder.stop(); return; } requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
 
@@ -285,7 +310,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
           <select id="cartton-backdrop" value={backdrop} onChange={(e) => setBackdrop(e.target.value as Backdrop)}>{Object.entries(BACKDROP_INFO).map(([id, info]) => <option key={id} value={id}>{info.name}</option>)}</select>
           <label htmlFor="cartton-scene">Story scene</label>
           <select id="cartton-scene" value={sceneIndex} onChange={(e) => setSceneIndex(Number(e.target.value))}>{scenes.map((scene, i) => <option key={i} value={i}>Scene {i + 1}: {scene.title}</option>)}</select>
-          <div className="render-stat"><strong>45s</strong><span>video length • 9:16 vertical • 24 fps</span></div>
+          <div className="render-stat"><strong>12s</strong><span>3 story beats • 9:16 vertical • 24 fps</span></div>
           <p className="render-note">Choose an original 3D character, expression and backdrop. Character movement is animated in your browser. No paid video-generation service is used. Voice and music are planned for the next milestone.</p>
           <button className="button button-primary" onClick={togglePreview} disabled={recording}>{playing ? "Pause animation" : "▶ Play 3D animation"}</button>
           <button className="button button-dark" onClick={renderVideo} disabled={recording}>{recording ? `Rendering… ${progress}%` : "Create downloadable video"}</button>
