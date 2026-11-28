@@ -71,6 +71,30 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
     { beat: c.labels[4], visual: localize(language, "Hold on the hero's face, then move into the decisive action.", "किरदार के चेहरे पर ठहरें, फिर निर्णायक action दिखाएं।", "Hero ke expression par hold karein, phir decisive action dikhayein."), action: localize(language, "At the turning point, the character chooses to " + pack.choice + ".", "निर्णायक पल में किरदार फैसला करता है: " + pack.choice + "।", "Turning point par character choose karta hai: " + pack.choice + ".") },
     { beat: c.labels[5], visual: localize(language, "Show the consequence, a warm reaction and a memorable final frame.", "नतीजा, भावनात्मक प्रतिक्रिया और यादगार अंतिम दृश्य दिखाएं।", "Result, emotional reaction aur ek memorable final frame dikhayein."), action: localize(language, "The result: " + pack.payoff + ". " + c.close, "नतीजा: " + pack.payoff + "। " + c.close, "Result: " + pack.payoff + ". " + c.close) }
   ];
+  const durationSeconds = duration === "1–3 minutes" ? 120 : duration === "3–5 minutes" ? 240 : 45;
+  const stamp = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  const sceneTimes = scenes.map((_, i) => {
+    const start = Math.round((durationSeconds * i) / scenes.length);
+    const end = Math.round((durationSeconds * (i + 1)) / scenes.length);
+    return `${stamp(start)}–${stamp(end)}`;
+  });
+  const dialogueLines: string[] = isIronMan
+    ? [
+        localize(language, "Tony: Stay calm inside the train. I am getting you out.", "टोनी: ट्रेन में सभी लोग शांत रहें। मैं आपको सुरक्षित बाहर निकालूँगा।", "Tony: Train mein sab shaant raho. Main aapko safely bahar nikaalunga."),
+        localize(language, "Tony: I need the tunnel route, not the whole grid.", "टोनी: मुझे पूरी ग्रिड नहीं, सिर्फ सुरंग का रास्ता चाहिए।", "Tony: Mujhe poori grid nahi, sirf tunnel ka route chahiye."),
+        localize(language, "Tony: Wait. That drone is holding something back.", "टोनी: रुको! यह ड्रोन किसी बड़े खतरे को रोक रहा है।", "Tony: Ruko! Yeh drone kisi bade danger ko rok raha hai."),
+        localize(language, "Tony: It is stabilizing the regulator. I was wrong.", "टोनी: यह रेगुलेटर को संभाल रहा है। मैं गलत समझा।", "Tony: Yeh regulator ko stable rakh raha hai. Main galat samjha."),
+        localize(language, "Tony: Engineers, isolate the damaged line. I will hold the regulator steady.", "टोनी: इंजीनियरों, खराब लाइन अलग करो। मैं रेगुलेटर स्थिर रखूँगा।", "Tony: Engineers, damaged line isolate karo. Main regulator stable rakhoonga."),
+        localize(language, "Tony: The suit gave me power. All of you saved this city.", "टोनी: सूट ने मुझे ताकत दी, लेकिन इस शहर को आप सबने बचाया।", "Tony: Suit ne mujhe power di, lekin city aap sabne bachayi.")
+      ]
+    : [
+        localize(language, "What was that? I need to find out.", "यह आवाज़ कैसी थी? मुझे पता लगाना होगा।", "Yeh awaaz kaisi thi? Mujhe pata lagana hoga."),
+        localize(language, "I know what I want. I will keep going.", "मुझे अपना लक्ष्य पता है। मैं कोशिश जारी रखूँगा।", "Mujhe apna goal pata hai. Main try karta rahunga."),
+        localize(language, "This is harder than I expected!", "यह मेरी उम्मीद से कहीं ज़्यादा मुश्किल है!", "Yeh meri expectation se zyada difficult hai!"),
+        localize(language, "Wait… the truth is different.", "रुको… सच्चाई कुछ और है।", "Ruko… sachchai kuch aur hai."),
+        localize(language, "I cannot do this alone. Let's work together.", "मैं यह अकेले नहीं कर सकता। आओ, मिलकर करते हैं।", "Main yeh akela nahi kar sakta. Aao, milkar karte hain."),
+        localize(language, "We did it together.", "हमने मिलकर यह कर दिखाया।", "Humne milkar kar dikhaya.")
+      ];
   const durationNote = duration === "1–3 minutes"
     ? localize(language, "Expand every beat into 2–3 shots with character reactions and short dialogue.", "हर beat को 2–3 shots, reactions और छोटे संवादों के साथ विस्तार दें।", "Har beat ko 2–3 shots, reactions aur short dialogues ke saath expand karein.")
     : duration === "3–5 minutes"
@@ -82,14 +106,15 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
     "GENRE ENGINE: " + pack.genre,
     "CREATION MODE: Local Writer Brain — no AI API call",
     "LANGUAGE: " + language + " | TARGET DURATION: " + duration,
+    "PLANNED RUNTIME: " + durationSeconds + " seconds",
     "STYLE GUIDE: " + styleGuide,
     "STORY DNA: Goal → flaw → obstacle → reveal → meaningful choice → emotional payoff",
     "",
     ...scenes.flatMap((s, i) => [
-      "SCENE " + (i + 1) + " — " + s.beat,
+      "SCENE " + (i + 1) + " [" + sceneTimes[i] + "] — " + s.beat,
       "VISUAL: " + s.visual + " " + styleGuide,
       "ACTION / VOICEOVER: " + s.action,
-      "DIALOGUE: " + (i === 4 ? localize(language, "“I know what I have to do.”", "“मुझे पता है कि अब क्या करना है।”", "“Ab mujhe pata hai kya karna hai.”") : localize(language, "Use one short, natural character line if the moment needs it.", "जरूरत हो तो एक छोटा और स्वाभाविक संवाद रखें।", "Zarurat ho to ek short, natural dialogue rakhein.")),
+      "DIALOGUE: " + dialogueLines[i],
       "ON-SCREEN TEXT: " + (isIronMan ? ["BLACKOUT", "RESCUE", "DANGER", "THE TRUTH", "TEAMWORK", "CITY SAFE"][i] : (i === 0 ? t.toUpperCase() : s.beat.toUpperCase())),
       "CAMERA: " + (i === 0 ? "Extreme close-up → wide reveal." : i === 3 ? "Slow push-in, then a reveal cut." : i === 4 ? "Close-up → decisive tracking shot." : "Medium shot with expressive reaction and gentle movement."),
       "SFX: " + (i === 0 ? "City power-down, distant alarms and a soft whoosh." : i === 3 ? "Rising impact and short silence before reveal." : i === 4 ? "Radio chatter, mechanical hum and action hit." : "Light ambience and scene-specific movement."),
