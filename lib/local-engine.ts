@@ -60,6 +60,34 @@ function solarSystemPack(language: string): StoryPack {
   };
 }
 
+function explainerPack(language: string): StoryPack {
+  if (language === "Hindi") {
+    return {
+      genre: "Explainer",
+      hero: "एक जिज्ञासु विद्यार्थी",
+      want: "इस विषय को सरल उदाहरणों से समझना",
+      flaw: "पहली सुनी हुई बात को बिना जाँचे मान लेना",
+      obstacle: "अधूरी जानकारी और आपस में टकराते दावे",
+      twist: "एक भरोसेमंद तथ्य बाकी सुरागों को जोड़ देता है",
+      choice: "स्रोतों की जाँच करके प्रमाण के आधार पर बात समझाना",
+      payoff: "विषय साफ़ हो जाता है और विद्यार्थी सही जानकारी दूसरों तक पहुँचा पाता है"
+    };
+  }
+  if (language === "Hinglish") {
+    return {
+      genre: "Explainer",
+      hero: "ek curious learner",
+      want: "is topic ko simple examples se samajhna",
+      flaw: "pehli suni hui baat ko bina check kiye maan lena",
+      obstacle: "incomplete information aur conflicting claims",
+      twist: "ek reliable fact baaki clues ko connect karta hai",
+      choice: "sources check karke evidence ke basis par explain karna",
+      payoff: "topic clear ho jaata hai aur learner sahi information share kar pata hai"
+    };
+  }
+  return packs[7];
+}
+
 function ironManScenes(language: string) {
   const line = (en: string, hi: string, hn: string) => localize(language, en, hi, hn);
   return [
@@ -76,7 +104,8 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
   const t = topic.trim();
   const isIronMan = /iron\s*man|आयरन\s*मैन/i.test(t);
   const isSolarSystem = /solar\s*system|सौर\s*मंडल/i.test(t);
-  const pack = isSolarSystem ? solarSystemPack(language) : choosePack(t, style);
+  const selectedPack = isSolarSystem ? solarSystemPack(language) : choosePack(t, style);
+  const pack = selectedPack.genre === "Explainer" ? explainerPack(language) : selectedPack;
   const c = copy[language] ?? copy.English;
   const isExplainerStyle = /explainer|educational|faceless facts/i.test(style);
   const closingLine = isSolarSystem
