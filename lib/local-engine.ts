@@ -107,7 +107,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
   const selectedPack = isSolarSystem ? solarSystemPack(language) : choosePack(t, style);
   const pack = selectedPack.genre === "Explainer" ? explainerPack(language) : selectedPack;
   const c = copy[language] ?? copy.English;
-  const isExplainerStyle = /explainer|educational|faceless facts/i.test(style);
+  const isExplainerStyle = pack.genre === "Explainer" || isSolarSystem || /explainer|educational|faceless facts/i.test(style);
   const closingLine = isSolarSystem
     ? localize(language, "The solar system becomes clearer when we connect the Sun, the eight planets and their orbits.", "सूर्य, आठ ग्रहों और उनकी कक्षाओं को जोड़कर देखने से सौर मंडल बेहतर समझ आता है।", "Sun, aath planets aur unki orbits ko jodkar dekhne se Solar System better samajh aata hai.")
     : isExplainerStyle
