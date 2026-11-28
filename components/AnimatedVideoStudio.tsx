@@ -196,7 +196,9 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
       function animate(now: number) {
         if (disposed) return;
         const state = stateRef.current;
-        const currentScene = state.recording ? Math.min(scenes.length - 1, Math.floor(((now - recordStartedAtRef.current) / 1000) / (12 / scenes.length))) : state.sceneIndex;
+        const isActivePlayback = state.recording || state.playing;
+        const elapsedSeconds = Math.max(0, (now - recordStartedAtRef.current) / 1000);
+        const currentScene = isActivePlayback ? Math.min(scenes.length - 1, Math.floor(elapsedSeconds / (12 / scenes.length))) : state.sceneIndex;
         if (state.recording) {
           const p = Math.min(100, Math.floor(((now - recordStartedAtRef.current) / 1000 / 12) * 100));
           setProgress(p);
@@ -236,11 +238,11 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
         }
         const bg = BACKDROP_INFO[state.backdrop];
         const sceneSkies = ["#657fae", "#26364f", "#315d75"];
-        scene.background = new T.Color(state.recording ? sceneSkies[currentScene] : bg.sky);
-        storyEnvironments.forEach((group, index) => { group.visible = state.recording && index === currentScene; });
+        scene.background = new T.Color(isActivePlayback ? sceneSkies[currentScene] : bg.sky);
+        storyEnvironments.forEach((group, index) => { group.visible = isActivePlayback && index === currentScene; });
         const sceneTitle = scene.children.find((item) => item.userData.kind === "title") as import("three").Sprite | undefined;
         const sceneSubtitle = scene.children.find((item) => item.userData.kind === "subtitle") as import("three").Sprite | undefined;
-        if (state.recording && currentScene !== state.sceneIndex) {
+        if (isActivePlayback && currentScene !== state.sceneIndex) {
           stateRef.current.sceneIndex = currentScene; setSceneIndex(currentScene);
           if (sceneTitle) { scene.remove(sceneTitle); scene.add(makeTextSprite(T, scenes[currentScene]?.title || "Scene")); const s = scene.children[scene.children.length - 1] as import("three").Sprite; s.userData.kind = "title"; s.position.set(0, 3.55, 0.2); }
           if (sceneSubtitle) { scene.remove(sceneSubtitle); scene.add(makeTextSprite(T, scenes[currentScene]?.dialogue || scenes[currentScene]?.caption || "", true)); const s = scene.children[scene.children.length - 1] as import("three").Sprite; s.userData.kind = "subtitle"; s.position.set(0, -0.9, 0.6); }
