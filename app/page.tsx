@@ -20,6 +20,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [engine, setEngine] = useState<"local" | "gemini">("local");
+  const previewScript = script || buildLocalScript({ topic: "Milo adventure", style: "Cartoon story", language: "English", duration: "30–60 seconds" });
 
   async function generate() {
     setError("");
@@ -63,7 +64,7 @@ export default function Home() {
         <div className="hero-copy">
           <div className="eyebrow"><span className="pulse" /> YOUR STORY. YOUR STYLE. YOUR VIDEO.</div>
           <h1>Ideas into videos.<br /><em>Made simple.</em></h1>
-          <p className="hero-text">Turn a single idea into a structured video script. Choose your format, language and duration — then shape every scene your way.</p>
+          <p className="hero-text">Create original 3D cartoon characters, build scenes, animate your story and export a video — all in one beginner-friendly studio.</p>
           <div className="hero-actions"><a className="button button-primary" href="#studio">Start creating <span>→</span></a><a className="text-link" href="#workflow">Explore the workflow ↓</a></div>
           <div className="hero-proof"><span className="proof-icon">✳</span><span>Built for creators, educators and growing brands</span></div>
         </div>
@@ -76,7 +77,7 @@ export default function Home() {
       </section>
 
       <section className="studio-section" id="studio">
-        <div className="section-heading"><div><div className="eyebrow">THE CREATOR STUDIO</div><h2>Start with an idea.</h2></div><p>Give your video a direction. Cartton will shape it into a scene-by-scene script.</p></div>
+        <div className="section-heading"><div><div className="eyebrow">THE CREATOR STUDIO</div><h2>Create your cartoon video.</h2></div><p>Start with a sample 3D character now, or generate your own story and customize every scene.</p></div>
         <div className="studio-grid">
           <div className="form-panel">
             <div className="panel-title"><span className="step">01</span><div><h3>Your video brief</h3><p>A few details to set the creative direction.</p></div></div>
@@ -102,10 +103,10 @@ export default function Home() {
             {script ? <><textarea className="script-output" aria-label="Generated video script" value={script} onChange={e => setScript(e.target.value)} /><button className="button button-dark copy-button" onClick={copyScript}>{copied ? "Copied ✓" : "Copy script ↗"}</button></> : <div className="empty-state"><div className="empty-icon">✎</div><h4>Your story will appear here.</h4><p>Fill in your brief and generate a scene-by-scene script to get started.</p><div className="empty-lines"><i/><i/><i/><i/></div></div>}
           </div>
         </div>
-        {script && <AnimatedVideoStudio script={script} />}
+        <AnimatedVideoStudio script={previewScript} />
       </section>
 
-      <section className="workflow" id="workflow"><div className="eyebrow">A SIMPLE CREATIVE FLOW</div><h2>From blank page to big idea.</h2><div className="workflow-grid"><article><span>01</span><h3>Describe it</h3><p>Share your topic and choose a video style, language and length.</p></article><article><span>02</span><h3>Shape the story</h3><p>Generate a scene-by-scene draft with narration and on-screen text.</p></article><article><span>03</span><h3>Make it yours</h3><p>Edit the script and prepare it for the next production steps.</p></article></div></section>
+      <section className="workflow" id="workflow"><div className="eyebrow">A SIMPLE CREATIVE FLOW</div><h2>From idea to animated story.</h2><div className="workflow-grid"><article><span>01</span><h3>Choose a character</h3><p>Start with an original 3D character and select its expression.</p></article><article><span>02</span><h3>Build your scenes</h3><p>Choose a setting, story scene and character movement.</p></article><article><span>03</span><h3>Export your video</h3><p>Preview your animated story and download the video locally.</p></article></div></section>
       <footer><a className="brand" href="#"><span className="brand-mark">C</span><span>cartton<span className="brand-light">.</span></span></a><span>Make something worth watching.</span><span>© {new Date().getFullYear()} Cartton</span></footer>
     </main>
   );
