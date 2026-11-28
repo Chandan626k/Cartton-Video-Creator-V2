@@ -22,18 +22,23 @@ const copy: Record<string, { hook: string; close: string; music: string; labels:
 };
 
 function choosePack(topic: string, style: string): StoryPack {
-  const text = (topic + " " + style).toLowerCase();
-  const index = /mystery|detective|रहस्य|जासूस/.test(text) ? 1
+  const text = topic.toLowerCase();
+  const topicIndex = /mystery|detective|रहस्य|जासूस/.test(text) ? 1
     : /comedy|funny|मजेदार|हास्य/.test(text) ? 2
     : /fantasy|magic|dragon|जादू|परी/.test(text) ? 3
     : /superhero|hero|robot|iron\s*man|super\s*man|आयरन मैन/.test(text) ? 4
     : /moral|lesson|ईमानदारी|सीख|पंचतंत्र/.test(text) ? 5
     : /science|space|planet|education|विज्ञान|अंतरिक्ष/.test(text) ? 6
     : /adventure|journey|treasure|खजाना|सफर/.test(text) ? 0
-    : Math.abs([...topic].reduce((n, c) => n + c.charCodeAt(0), 0)) % packs.length;
-  return packs[index];
+    : null;
+  const styleText = style.toLowerCase();
+  const styleIndex = /explainer|educational|faceless facts/.test(styleText) ? 6
+    : /motivational/.test(styleText) ? 5
+    : /cartoon story/.test(styleText) ? 0
+    : null;
+  const fallbackIndex = Math.abs([...topic].reduce((n, c) => n + c.charCodeAt(0), 0)) % packs.length;
+  return packs[topicIndex ?? styleIndex ?? fallbackIndex];
 }
-
 function localize(language: string, en: string, hi: string, hinglish: string): string {
   if (language === "Hindi") return hi;
   if (language === "Hinglish") return hinglish;
@@ -58,7 +63,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
   const pack = choosePack(t, style);
   const c = copy[language] ?? copy.English;
   const styleGuide = style === "Cartoon story"
-    ? (language === "Hindi" ? "2D कार्टून फिल्म लुक, हर दृश्य में एक जैसे किरदार, expressive चेहरे, cinematic lighting और smooth camera movement।" : "2D animated film look, consistent character model, expressive faces, cinematic lighting and smooth camera movement.")
+    ? (language === "Hindi" ? "3D कार्टून फिल्म लुक, हर दृश्य में एक जैसे किरदार, expressive चेहरे, cinematic lighting और smooth camera movement।" : "3D animated film look, consistent character model, expressive faces, cinematic lighting and smooth camera movement.")
     : (language === "Hindi" ? "साफ illustrated visuals, मजबूत composition, expressive characters और readable action।" : "Clean illustrated visuals, strong composition, expressive characters and readable action.");
   const title = isIronMan
     ? localize(language, "Iron Man: The Blackout Rescue", "आयरन मैन: अंधेरे में बचाव", "Iron Man: Andhere Mein Rescue")
@@ -108,7 +113,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
     "TOPIC: " + t,
     "GENRE ENGINE: " + pack.genre,
     "CREATION MODE: Local Writer Brain — no AI API call",
-    "LANGUAGE: " + language + " | TARGET DURATION: " + duration,
+    "LANGUAGE: " + language + " | REQUESTED DURATION: " + duration,
     "PLANNED RUNTIME: " + durationSeconds + " seconds",
     ...(languageSupportNote ? ["LANGUAGE SUPPORT NOTE: " + languageSupportNote] : []),
     "STYLE GUIDE: " + styleGuide,
