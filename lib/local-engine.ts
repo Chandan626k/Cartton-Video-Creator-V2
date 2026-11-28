@@ -63,6 +63,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
   const isIronMan = /iron\s*man|आयरन\s*मैन/i.test(t);
   const pack = choosePack(t, style);
   const c = copy[language] ?? copy.English;
+  const isExplainerStyle = /explainer|educational|faceless facts/i.test(style);
   const styleGuide = style === "Cartoon story"
     ? (language === "Hindi" ? "3D कार्टून फिल्म लुक, हर दृश्य में एक जैसे किरदार, expressive चेहरे, cinematic lighting और smooth camera movement।" : "3D animated film look, consistent character model, expressive faces, cinematic lighting and smooth camera movement.")
     : (language === "Hindi" ? "साफ illustrated visuals, मजबूत composition, expressive characters और readable action।" : "Clean illustrated visuals, strong composition, expressive characters and readable action.");
@@ -70,7 +71,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
     ? localize(language, "Iron Man: The Blackout Rescue", "आयरन मैन: अंधेरे में बचाव", "Iron Man: Andhere Mein Rescue")
     : localize(language, "The Secret Behind " + t, t + " के पीछे का रहस्य", t + " ke peeche ka raaz");
   const scenes = isIronMan ? ironManScenes(language) : [
-    { beat: c.labels[0], visual: localize(language, "A close-up reveals a clue connected to " + t + ".", t + " से जुड़ा एक रहस्यमय सुराग दिखाई देता है।", t + " se juda ek mysterious clue saamne aata hai."), action: c.hook },
+    { beat: c.labels[0], visual: localize(language, "A close-up reveals a clue connected to " + t + ".", t + " से जुड़ा एक रहस्यमय सुराग दिखाई देता है।", t + " se juda ek mysterious clue saamne aata hai."), action: localize(language, "What if one simple question about " + t + " changed the way you see things?", t + " से जुड़ा एक आसान सवाल आपकी सोच बदल दे तो?", t + " se juda ek simple sawaal aapki soch badal de toh?") },
     { beat: c.labels[1], visual: localize(language, "Introduce " + pack.hero + " in a vivid location.", pack.hero + " का परिचय एक जीवंत जगह पर दें।", pack.hero + " ko ek lively location mein introduce karein."), action: localize(language, "The character wants to " + pack.want + ". Their weakness is " + pack.flaw + ".", "किरदार का लक्ष्य है: " + pack.want + "। उसकी कमजोरी है: " + pack.flaw + "।", "Character ka goal hai " + pack.want + ". Uski weakness hai " + pack.flaw + ".") },
     { beat: c.labels[2], visual: localize(language, "The obstacle becomes visible; use quick cuts and reaction shots.", "बाधा सामने आती है; तेज कट और reaction shots दिखाएं।", "Obstacle saamne aata hai; quick cuts aur reaction shots use karein."), action: localize(language, "The plan fails because of " + pack.obstacle + ". The character must rethink the approach.", "योजना " + pack.obstacle + " के कारण विफल हो जाती है। अब किरदार को नया रास्ता सोचना होगा।", "Plan fail hota hai: " + pack.obstacle + ". Ab character ko naya approach sochna hoga.") },
     { beat: c.labels[3], visual: localize(language, "A dramatic reveal reframes what the audience thought was happening.", "एक नाटकीय खुलासा दर्शकों की अब तक की सोच बदल देता है।", "Ek dramatic reveal audience ki soch badal deta hai."), action: localize(language, "The surprising truth: " + pack.twist + ".", "चौंकाने वाला सच: " + pack.twist + "।", "Unexpected truth: " + pack.twist + ".") },
@@ -96,14 +97,23 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
         localize(language, "Tony: Engineers, isolate the damaged line. I will hold the regulator steady.", "टोनी: इंजीनियरों, खराब लाइन अलग करो। मैं रेगुलेटर स्थिर रखूँगा।", "Tony: Engineers, damaged line isolate karo. Main regulator stable rakhoonga."),
         localize(language, "Tony: The suit gave me power. All of you saved this city.", "टोनी: सूट ने मुझे ताकत दी, लेकिन इस शहर को आप सबने बचाया।", "Tony: Suit ne mujhe power di, lekin city aap sabne bachayi.")
       ]
-    : [
-        localize(language, "What was that? I need to find out.", "यह आवाज़ कैसी थी? मुझे पता लगाना होगा।", "Yeh awaaz kaisi thi? Mujhe pata lagana hoga."),
-        localize(language, "I know what I want. I will keep going.", "मुझे अपना लक्ष्य पता है। मैं कोशिश जारी रखूँगा।", "Mujhe apna goal pata hai. Main try karta rahunga."),
-        localize(language, "This is harder than I expected!", "यह मेरी उम्मीद से कहीं ज़्यादा मुश्किल है!", "Yeh meri expectation se zyada difficult hai!"),
-        localize(language, "Wait… the truth is different.", "रुको… सच्चाई कुछ और है।", "Ruko… sachchai kuch aur hai."),
-        localize(language, "I cannot do this alone. Let's work together.", "मैं यह अकेले नहीं कर सकता। आओ, मिलकर करते हैं।", "Main yeh akela nahi kar sakta. Aao, milkar karte hain."),
-        localize(language, "We did it together.", "हमने मिलकर यह कर दिखाया।", "Humne milkar kar dikhaya.")
-      ];
+    : isExplainerStyle
+      ? [
+          localize(language, "Let's start with one clear question: " + t + ".", "एक साफ सवाल से शुरुआत करते हैं: " + t + "।", "Ek clear sawaal se shuru karte hain: " + t + "."),
+          localize(language, "First, separate facts from assumptions.", "पहले तथ्यों और धारणाओं को अलग करते हैं।", "Pehle facts aur assumptions ko alag karte hain."),
+          localize(language, "Next, compare reliable sources and look for the missing detail.", "अब भरोसेमंद स्रोतों की तुलना करें और छूटी हुई जानकारी खोजें।", "Ab reliable sources compare karein aur missing detail dhoondhein."),
+          localize(language, "One small detail connects the evidence.", "एक छोटी-सी बात सभी सबूतों को जोड़ती है।", "Ek chhoti si detail saare evidence ko jodti hai."),
+          localize(language, "Let's test the idea with a practical example.", "आइए, इस विचार को एक व्यावहारिक उदाहरण से समझते हैं।", "Aaiye, is idea ko ek practical example se samajhte hain."),
+          localize(language, "Now we can explain " + t + " clearly and use what we learned.", "अब हम " + t + " को साफ़ तरीके से समझ सकते हैं और सीखी हुई बात का सही उपयोग कर सकते हैं।", "Ab hum " + t + " ko clearly samajh sakte hain aur jo seekha uska sahi use kar sakte hain.")
+        ]
+      : [
+          localize(language, "What was that? I need to find out.", "यह आवाज़ कैसी थी? मुझे पता लगाना होगा।", "Yeh awaaz kaisi thi? Mujhe pata lagana hoga."),
+          localize(language, "I know what I want. I will keep going.", "मुझे अपना लक्ष्य पता है। मैं कोशिश जारी रखूँगा।", "Mujhe apna goal pata hai. Main try karta rahunga."),
+          localize(language, "This is harder than I expected!", "यह मेरी उम्मीद से कहीं ज़्यादा मुश्किल है!", "Yeh meri expectation se zyada difficult hai!"),
+          localize(language, "Wait… the truth is different.", "रुको… सच्चाई कुछ और है।", "Ruko… sachchai kuch aur hai."),
+          localize(language, "I cannot do this alone. Let's work together.", "मैं यह अकेले नहीं कर सकता। आओ, मिलकर करते हैं।", "Main yeh akela nahi kar sakta. Aao, milkar karte hain."),
+          localize(language, "We did it together.", "हमने मिलकर यह कर दिखाया।", "Humne milkar kar dikhaya.")
+        ];
   const durationNote = duration === "1–3 minutes"
     ? localize(language, "Long-form expansion is not implemented in Local Writer Brain yet. This draft remains a 45-second short-form version; choose 30–60 seconds for an accurate local output.", "Local Writer Brain में 1–3 मिनट की पूरी कहानी का विस्तार अभी उपलब्ध नहीं है। यह ड्राफ्ट 45 सेकंड का short-form version रहेगा; सही local output के लिए 30–60 seconds चुनें।", "Local Writer Brain mein 1–3 minute long-form expansion abhi available nahi. Yeh draft 45-second short-form version rahega; accurate local output ke liye 30–60 seconds choose karein.")
     : duration === "3–5 minutes"
