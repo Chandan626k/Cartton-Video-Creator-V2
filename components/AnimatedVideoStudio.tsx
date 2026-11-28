@@ -4,6 +4,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { WebGLRenderer, Scene as ThreeScene } from "three";
 
 type StoryScene = { title: string; visual: string; action: string; dialogue: string; caption: string };
+
+function parseRuntimeSeconds(script: string): number {
+  const plannedRuntime = script.match(/^PLANNED RUNTIME:\\s*(\\d+)\\s*seconds?\\b/im);
+  if (plannedRuntime) {
+    const seconds = Number(plannedRuntime[1]);
+    if (Number.isFinite(seconds) && seconds > 0) return Math.min(300, seconds);
+  }
+
+  const timeRanges = script.match(/\\b\\d{1,2}:\\d{2}\\s*[–—-]\\s*\\d{1,2}:\\d{2}\\b/g) ?? [];
+  const endTimes = timeRanges.map((range) => {
+    const end = range.match(/[–—-]\\s*(\\d{1,2}):(\\d{2})$/);
+    return end ? Number(end[1]) * 60 + Number(end[2]) : 0;
+  });
+  const lastEnd = Math.max(0, ...endTimes);
+  return lastEnd > 0 ? Math.min(300, Math.max(12, lastEnd)) : 12;
+}
 type CharacterId = "milo" | "robo" | "luna";
 type Expression = "happy" | "brave" | "surprised";
 type Backdrop = "meadow" | "city" | "castle";
@@ -136,6 +152,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
   const [videoUrl, setVideoUrl] = useState("");
   const [error, setError] = useState("");
   const scenes = useMemo(() => parseScenes(script), [script]);
+  const runtimeSeconds = useMemo(() => parseRuntimeSeconds(script), [script]);
 
   useEffect(() => { stateRef.current = { ...stateRef.current, character, expression, backdrop, sceneIndex }; }, [character, expression, backdrop, sceneIndex]);
 
@@ -198,16 +215,16 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
         const state = stateRef.current;
         const isActivePlayback = state.recording || state.playing;
         const elapsedSeconds = Math.max(0, (now - recordStartedAtRef.current) / 1000);
-        const currentScene = isActivePlayback ? Math.min(scenes.length - 1, Math.floor(elapsedSeconds / (12 / scenes.length))) : state.sceneIndex;
+        const currentScene = isActivePlayback ? Math.min(scenes.length - 1, Math.floor(elapsedSeconds / (runtimeSeconds / scenes.length))) : state.sceneIndex;
         if (state.recording) {
-          const p = Math.min(100, Math.floor(((now - recordStartedAtRef.current) / 1000 / 12) * 100));
+          const p = Math.min(100, Math.floor(((now - recordStartedAtRef.current) / 1000 / runtimeSeconds) * 100));
           setProgress(p);
           if (p >= 100) { stateRef.current.recording = false; if (recorderRef.current?.state === "recording") recorderRef.current.stop(); setRecording(false); setPlaying(false); }
         }
         const heroNow = heroRef.current;
         if (heroNow) {
           const active = state.playing || state.recording;
-          const sceneStart = currentScene * (12 / scenes.length);
+          const sceneStart = currentScene * (runtimeSeconds / scenes.length);
           const sceneTime = Math.max(0, (now - recordStartedAtRef.current) / 1000 - sceneStart);
           const t = active ? sceneTime : 0;
           const actionText = [scenes[currentScene]?.title, scenes[currentScene]?.visual, scenes[currentScene]?.action, scenes[currentScene]?.dialogue, scenes[currentScene]?.caption].filter(Boolean).join(" ").toLowerCase();
@@ -258,7 +275,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
     }
     setup().catch((e) => setError(e instanceof Error ? e.message : "3D scene could not be initialized."));
     return () => { disposed = true; if (rafRef.current) cancelAnimationFrame(rafRef.current); rendererRef.current?.dispose(); rendererRef.current = null; sceneRef.current = null; };
-  }, [scenes]);
+  }, [scenes, runtimeSeconds]);
 
   useEffect(() => {
     if (!sceneRef.current || !heroRef.current) return;
@@ -297,7 +314,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
   function togglePreview() {
     const nextPlaying = !stateRef.current.playing;
     if (nextPlaying) {
-      const sceneDuration = 12 / scenes.length;
+      const sceneDuration = runtimeSeconds / scenes.length;
       recordStartedAtRef.current = performance.now() - stateRef.current.sceneIndex * sceneDuration * 1000;
     }
     stateRef.current.playing = nextPlaying;
@@ -325,7 +342,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
     };
     recorder.start(1000); setRecording(true);
     const started = performance.now();
-    const tick = () => { if (!stateRef.current.recording) return; if ((performance.now() - started) / 1000 >= 12) { stateRef.current.recording = false; if (recorder.state === "recording") recorder.stop(); return; } requestAnimationFrame(tick); };
+    const tick = () => { if (!stateRef.current.recording) return; if ((performance.now() - started) / 1000 >= runtimeSeconds) { stateRef.current.recording = false; if (recorder.state === "recording") recorder.stop(); return; } requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
 
@@ -346,7 +363,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
           <select id="cartton-backdrop" value={backdrop} onChange={(e) => setBackdrop(e.target.value as Backdrop)}>{Object.entries(BACKDROP_INFO).map(([id, info]) => <option key={id} value={id}>{info.name}</option>)}</select>
           <label htmlFor="cartton-scene">Story scene</label>
           <select id="cartton-scene" value={sceneIndex} onChange={(e) => setSceneIndex(Number(e.target.value))}>{scenes.map((scene, i) => <option key={i} value={i}>Scene {i + 1}: {scene.title}</option>)}</select>
-          <div className="render-stat"><strong>12s</strong><span>3 story beats • 9:16 vertical • 24 fps</span></div>
+          <div className="render-stat"><strong>{runtimeSeconds}s</strong><span>3 story beats • 9:16 vertical • 24 fps</span></div>
           <p className="render-note">Choose an original 3D character, expression and backdrop. Character movement is animated in your browser. No paid video-generation service is used. Voice and music are planned for the next milestone.</p>
           <button className="button button-primary" onClick={togglePreview} disabled={recording}>{playing ? "Pause animation" : "▶ Play 3D animation"}</button>
           <button className="button button-dark" onClick={renderVideo} disabled={recording}>{recording ? `Rendering… ${progress}%` : "Create downloadable video"}</button>
