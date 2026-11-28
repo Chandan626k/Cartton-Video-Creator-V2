@@ -113,6 +113,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
   const heroRef = useRef<ReturnType<typeof buildCharacter> | null>(null);
   const rafRef = useRef<number | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const recordStartedAtRef = useRef(0);
   const chunksRef = useRef<Blob[]>([]);
   const stateRef = useRef({ character: "milo" as CharacterId, expression: "happy" as Expression, backdrop: "meadow" as Backdrop, playing: false, recording: false, sceneIndex: 0 });
   const [character, setCharacter] = useState<CharacterId>("milo");
@@ -131,7 +132,6 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
   useEffect(() => {
     let disposed = false;
     const startedAt = performance.now();
-    const recordStartedAtRef = { current: 0 };
     let T: typeof import("three");
     async function setup() {
       T = await import("three");
