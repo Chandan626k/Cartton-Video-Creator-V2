@@ -71,7 +71,10 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
     { beat: c.labels[4], visual: localize(language, "Hold on the hero's face, then move into the decisive action.", "किरदार के चेहरे पर ठहरें, फिर निर्णायक action दिखाएं।", "Hero ke expression par hold karein, phir decisive action dikhayein."), action: localize(language, "At the turning point, the character chooses to " + pack.choice + ".", "निर्णायक पल में किरदार फैसला करता है: " + pack.choice + "।", "Turning point par character choose karta hai: " + pack.choice + ".") },
     { beat: c.labels[5], visual: localize(language, "Show the consequence, a warm reaction and a memorable final frame.", "नतीजा, भावनात्मक प्रतिक्रिया और यादगार अंतिम दृश्य दिखाएं।", "Result, emotional reaction aur ek memorable final frame dikhayein."), action: localize(language, "The result: " + pack.payoff + ". " + c.close, "नतीजा: " + pack.payoff + "। " + c.close, "Result: " + pack.payoff + ". " + c.close) }
   ];
-  const durationSeconds = duration === "1–3 minutes" ? 120 : duration === "3–5 minutes" ? 240 : 45;
+  const durationSeconds = 45;
+  const languageSupportNote = language === "Gujarati" || language === "Marathi"
+    ? localize(language, "Local Writer Brain currently falls back to English for Gujarati and Marathi.", "Local Writer Brain में गुजराती और मराठी के लिए अभी English fallback है।", "Local Writer Brain mein Gujarati aur Marathi ke liye abhi English fallback hai.")
+    : "";
   const stamp = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   const sceneTimes = scenes.map((_, i) => {
     const start = Math.round((durationSeconds * i) / scenes.length);
@@ -96,9 +99,9 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
         localize(language, "We did it together.", "हमने मिलकर यह कर दिखाया।", "Humne milkar kar dikhaya.")
       ];
   const durationNote = duration === "1–3 minutes"
-    ? localize(language, "Expand every beat into 2–3 shots with character reactions and short dialogue.", "हर beat को 2–3 shots, reactions और छोटे संवादों के साथ विस्तार दें।", "Har beat ko 2–3 shots, reactions aur short dialogues ke saath expand karein.")
+    ? localize(language, "Long-form expansion is not implemented in Local Writer Brain yet. This draft remains a 45-second short-form version; choose 30–60 seconds for an accurate local output.", "Local Writer Brain में 1–3 मिनट की पूरी कहानी का विस्तार अभी उपलब्ध नहीं है। यह ड्राफ्ट 45 सेकंड का short-form version रहेगा; सही local output के लिए 30–60 seconds चुनें।", "Local Writer Brain mein 1–3 minute long-form expansion abhi available nahi. Yeh draft 45-second short-form version rahega; accurate local output ke liye 30–60 seconds choose karein.")
     : duration === "3–5 minutes"
-      ? localize(language, "Add sub-scenes, character interaction and a second failed attempt before the reveal.", "खुलासे से पहले छोटे दृश्य, किरदारों की बातचीत और एक असफल दूसरा प्रयास जोड़ें।", "Reveal se pehle sub-scenes, character interaction aur ek second failed attempt add karein.")
+      ? localize(language, "Long-form expansion is not implemented in Local Writer Brain yet. This draft remains a 45-second short-form version; choose 30–60 seconds for an accurate local output.", "Local Writer Brain में 3–5 मिनट की पूरी कहानी का विस्तार अभी उपलब्ध नहीं है। यह ड्राफ्ट 45 सेकंड का short-form version रहेगा; सही local output के लिए 30–60 seconds चुनें।", "Local Writer Brain mein 3–5 minute long-form expansion abhi available nahi. Yeh draft 45-second short-form version rahega; accurate local output ke liye 30–60 seconds choose karein.")
       : localize(language, "Keep each beat focused; remove any shot that does not move the plot forward.", "हर दृश्य को केंद्रित रखें; जो shot कहानी आगे न बढ़ाए उसे हटाएं।", "Har beat focused rakhein; jo shot plot aage na badhaye use hata dein.");
   return [
     "TITLE: " + title,
@@ -107,6 +110,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
     "CREATION MODE: Local Writer Brain — no AI API call",
     "LANGUAGE: " + language + " | TARGET DURATION: " + duration,
     "PLANNED RUNTIME: " + durationSeconds + " seconds",
+    ...(languageSupportNote ? ["LANGUAGE SUPPORT NOTE: " + languageSupportNote] : []),
     "STYLE GUIDE: " + styleGuide,
     "STORY DNA: Goal → flaw → obstacle → reveal → meaningful choice → emotional payoff",
     "",
