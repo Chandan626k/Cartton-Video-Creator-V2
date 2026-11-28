@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { buildLocalScript } from "../lib/local-engine";
+import AnimatedVideoStudio from "../components/AnimatedVideoStudio";
 
 type ScriptResult = { script?: string; error?: string; model?: string };
 
@@ -101,6 +102,7 @@ export default function Home() {
             {script ? <><textarea className="script-output" aria-label="Generated video script" value={script} onChange={e => setScript(e.target.value)} /><button className="button button-dark copy-button" onClick={copyScript}>{copied ? "Copied ✓" : "Copy script ↗"}</button></> : <div className="empty-state"><div className="empty-icon">✎</div><h4>Your story will appear here.</h4><p>Fill in your brief and generate a scene-by-scene script to get started.</p><div className="empty-lines"><i/><i/><i/><i/></div></div>}
           </div>
         </div>
+        {script && <AnimatedVideoStudio script={script} />}
       </section>
 
       <section className="workflow" id="workflow"><div className="eyebrow">A SIMPLE CREATIVE FLOW</div><h2>From blank page to big idea.</h2><div className="workflow-grid"><article><span>01</span><h3>Describe it</h3><p>Share your topic and choose a video style, language and length.</p></article><article><span>02</span><h3>Shape the story</h3><p>Generate a scene-by-scene draft with narration and on-screen text.</p></article><article><span>03</span><h3>Make it yours</h3><p>Edit the script and prepare it for the next production steps.</p></article></div></section>
