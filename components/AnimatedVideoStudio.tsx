@@ -6,15 +6,15 @@ import type { WebGLRenderer, Scene as ThreeScene } from "three";
 type StoryScene = { title: string; visual: string; action: string; dialogue: string; caption: string };
 
 function parseRuntimeSeconds(script: string): number {
-  const plannedRuntime = script.match(/^PLANNED RUNTIME:\\s*(\\d+)\\s*seconds?\\b/im);
+  const plannedRuntime = script.match(/^PLANNED RUNTIME:\s*(\d+)\s*seconds?\b/im);
   if (plannedRuntime) {
     const seconds = Number(plannedRuntime[1]);
     if (Number.isFinite(seconds) && seconds > 0) return Math.min(300, seconds);
   }
 
-  const timeRanges = script.match(/\\b\\d{1,2}:\\d{2}\\s*[–—-]\\s*\\d{1,2}:\\d{2}\\b/g) ?? [];
+  const timeRanges = script.match(/\b\d{1,2}:\d{2}\s*[–—-]\s*\d{1,2}:\d{2}\b/g) ?? [];
   const endTimes = timeRanges.map((range) => {
-    const end = range.match(/[–—-]\\s*(\\d{1,2}):(\\d{2})$/);
+    const end = range.match(/[–—-]\s*(\d{1,2}):(\d{2})$/);
     return end ? Number(end[1]) * 60 + Number(end[2]) : 0;
   });
   const lastEnd = Math.max(0, ...endTimes);
