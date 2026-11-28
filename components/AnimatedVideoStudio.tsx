@@ -141,7 +141,6 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
 
   useEffect(() => {
     let disposed = false;
-    const startedAt = performance.now();
     let T: typeof import("three");
     async function setup() {
       T = await import("three");
@@ -196,7 +195,6 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
       hero.root.position.y = -0.2; scene.add(hero.root); heroRef.current = hero;
       function animate(now: number) {
         if (disposed) return;
-        const elapsed = (now - startedAt) / 1000;
         const state = stateRef.current;
         const currentScene = state.recording ? Math.min(scenes.length - 1, Math.floor(((now - recordStartedAtRef.current) / 1000) / (12 / scenes.length))) : state.sceneIndex;
         if (state.recording) {
@@ -214,20 +212,20 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
           const isJump = /jump|leap|छलांग|कूद/.test(actionText);
           const isWave = /wave|greet|hello|हाथ हिल|अभिवादन/.test(actionText);
           const isRun = /run|sprint|दौड़|भाग/.test(actionText);
-          const isFly = /fly|launch|take.?off|उड़|उड़ान|land|launches|lands|rescue site/.test(actionText);
+          const isFly = /fly|launch|take.?off|hover|soar|उड़|उड़ान/.test(actionText);
+          const isLand = /\bland(?:s|ed|ing)?\b|उतर|लैंड/.test(actionText);
           const isInspect = /scan|inspect|zoom|map|look|देख|स्कैन/.test(actionText);
           const isHold = /hold|stabil|protect|रोक|संभाल|बचाव/.test(actionText);
           const isWalk = /walk|move|approach|चल|आगे बढ़/.test(actionText);
           const moving = isWalk || isRun || isFly;
           if (active && isInspect) { heroNow.head.rotation.y = Math.sin(t * 1.8) * 0.28; heroNow.rightArm.rotation.x = -0.75; }
           else { heroNow.head.rotation.y = 0; heroNow.rightArm.rotation.x = 0; }
-          if (active && isHold) { heroNow.leftArm.rotation.z = -0.95; heroNow.rightArm.rotation.z = 0.95; }
           const cycle = Math.sin(t * (isRun ? 8 : 5));
           heroNow.root.position.x = active && moving ? Math.sin(t * (isRun ? 2.5 : 1.3)) * 0.62 : 0;
-          heroNow.root.position.y = -0.2 + (active && isJump ? Math.max(0, Math.sin(t * 3.2)) * 1.05 : active && isFly ? 0.55 + Math.sin(t * 2.2) * 0.12 : active && moving ? Math.abs(cycle) * 0.09 : 0);
+          heroNow.root.position.y = -0.2 + (active && isJump ? Math.max(0, Math.sin(t * 3.2)) * 1.05 : active && isFly ? 0.55 + Math.sin(t * 2.2) * 0.12 : active && isLand ? Math.max(0, 0.55 - t * 0.5) : active && moving ? Math.abs(cycle) * 0.09 : 0);
           heroNow.root.rotation.y = active && moving ? Math.sin(t * 1.4) * 0.18 : 0;
-          heroNow.leftArm.rotation.z = active && isWave ? -1.45 + Math.sin(t * 7) * 0.28 : active && moving ? cycle * 0.42 : -0.12;
-          heroNow.rightArm.rotation.z = active && isWave ? 0.15 : active && moving ? -cycle * 0.42 : 0.12;
+          heroNow.leftArm.rotation.z = active && isWave ? -1.45 + Math.sin(t * 7) * 0.28 : active && isHold ? -0.95 : active && moving ? cycle * 0.42 : -0.12;
+          heroNow.rightArm.rotation.z = active && isWave ? 0.15 : active && isHold ? 0.95 : active && moving ? -cycle * 0.42 : 0.12;
           heroNow.leftLeg.rotation.x = active && moving ? cycle * 0.42 : 0;
           heroNow.rightLeg.rotation.x = active && moving ? -cycle * 0.42 : 0;
           if (state.expression === "surprised") heroNow.head.rotation.x = Math.sin(t * 2) * 0.08;
@@ -295,8 +293,13 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
   useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
 
   function togglePreview() {
-    stateRef.current.playing = !stateRef.current.playing;
-    setPlaying(stateRef.current.playing);
+    const nextPlaying = !stateRef.current.playing;
+    if (nextPlaying) {
+      const sceneDuration = 12 / scenes.length;
+      recordStartedAtRef.current = performance.now() - stateRef.current.sceneIndex * sceneDuration * 1000;
+    }
+    stateRef.current.playing = nextPlaying;
+    setPlaying(nextPlaying);
   }
 
   function renderVideo() {
