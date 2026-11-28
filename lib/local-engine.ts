@@ -79,6 +79,11 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
   const pack = isSolarSystem ? solarSystemPack(language) : choosePack(t, style);
   const c = copy[language] ?? copy.English;
   const isExplainerStyle = /explainer|educational|faceless facts/i.test(style);
+  const closingLine = isSolarSystem
+    ? localize(language, "The solar system becomes clearer when we connect the Sun, the eight planets and their orbits.", "सूर्य, आठ ग्रहों और उनकी कक्षाओं को जोड़कर देखने से सौर मंडल बेहतर समझ आता है।", "Sun, aath planets aur unki orbits ko jodkar dekhne se Solar System better samajh aata hai.")
+    : isExplainerStyle
+      ? localize(language, "Clear explanations begin with good questions and reliable evidence.", "सही समझ की शुरुआत अच्छे सवालों और भरोसेमंद जानकारी से होती है।", "Sahi understanding achhe sawaalon aur reliable information se shuru hoti hai.")
+      : c.close;
   const styleGuide = style === "Cartoon story"
     ? (language === "Hindi" ? "3D कार्टून फिल्म लुक, हर दृश्य में एक जैसे किरदार, expressive चेहरे, cinematic lighting और smooth camera movement।" : "3D animated film look, consistent character model, expressive faces, cinematic lighting and smooth camera movement.")
     : (language === "Hindi" ? "साफ illustrated visuals, मजबूत composition, expressive characters और readable action।" : "Clean illustrated visuals, strong composition, expressive characters and readable action.");
@@ -93,7 +98,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
     { beat: c.labels[2], visual: localize(language, "The obstacle becomes visible; use quick cuts and reaction shots.", "बाधा सामने आती है; तेज कट और reaction shots दिखाएं।", "Obstacle saamne aata hai; quick cuts aur reaction shots use karein."), action: localize(language, "The plan fails because of " + pack.obstacle + ". The character must rethink the approach.", "योजना " + pack.obstacle + " के कारण विफल हो जाती है। अब किरदार को नया रास्ता सोचना होगा।", "Plan fail hota hai: " + pack.obstacle + ". Ab character ko naya approach sochna hoga.") },
     { beat: c.labels[3], visual: localize(language, "A dramatic reveal reframes what the audience thought was happening.", "एक नाटकीय खुलासा दर्शकों की अब तक की सोच बदल देता है।", "Ek dramatic reveal audience ki soch badal deta hai."), action: localize(language, "The surprising truth: " + pack.twist + ".", "चौंकाने वाला सच: " + pack.twist + "।", "Unexpected truth: " + pack.twist + ".") },
     { beat: c.labels[4], visual: localize(language, "Hold on the hero's face, then move into the decisive action.", "किरदार के चेहरे पर ठहरें, फिर निर्णायक action दिखाएं।", "Hero ke expression par hold karein, phir decisive action dikhayein."), action: localize(language, "At the turning point, the character chooses to " + pack.choice + ".", "निर्णायक पल में किरदार फैसला करता है: " + pack.choice + "।", "Turning point par character choose karta hai: " + pack.choice + ".") },
-    { beat: c.labels[5], visual: localize(language, "Show the consequence, a warm reaction and a memorable final frame.", "नतीजा, भावनात्मक प्रतिक्रिया और यादगार अंतिम दृश्य दिखाएं।", "Result, emotional reaction aur ek memorable final frame dikhayein."), action: localize(language, "The result: " + pack.payoff + ". " + c.close, "नतीजा: " + pack.payoff + "। " + c.close, "Result: " + pack.payoff + ". " + c.close) }
+    { beat: c.labels[5], visual: localize(language, "Show the consequence, a warm reaction and a memorable final frame.", "नतीजा, भावनात्मक प्रतिक्रिया और यादगार अंतिम दृश्य दिखाएं।", "Result, emotional reaction aur ek memorable final frame dikhayein."), action: localize(language, "The result: " + pack.payoff + ". " + closingLine, "नतीजा: " + pack.payoff + "। " + closingLine, "Result: " + pack.payoff + ". " + closingLine) }
   ];
   const durationSeconds = 45;
   const languageSupportNote = language === "Gujarati" || language === "Marathi"
