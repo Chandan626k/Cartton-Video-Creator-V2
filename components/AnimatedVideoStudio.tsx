@@ -1,300 +1,298 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { Group, WebGLRenderer, Scene as ThreeScene } from "three";
 
-type Scene = {
-  title: string;
-  visual: string;
-  action: string;
-  dialogue: string;
-  caption: string;
+type StoryScene = { title: string; visual: string; action: string; dialogue: string; caption: string };
+type CharacterId = "milo" | "robo" | "luna";
+type Expression = "happy" | "brave" | "surprised";
+type Backdrop = "meadow" | "city" | "castle";
+
+const CHARACTER_INFO: Record<CharacterId, { name: string; description: string; body: string; accent: string; skin: string }> = {
+  milo: { name: "Milo Explorer", description: "Curious story adventurer", body: "#3567b7", accent: "#f5c15b", skin: "#eeb58d" },
+  robo: { name: "Pip Robot", description: "Friendly little helper", body: "#91a8bd", accent: "#54d7dc", skin: "#c9e6ed" },
+  luna: { name: "Luna Star", description: "Brave and bright dreamer", body: "#8660c8", accent: "#f6d16b", skin: "#f2c3a8" }
 };
 
-const PALETTES = [
-  ["#9cc8f5", "#f8d6ba", "#83a7a0", "#526e70"],
-  ["#8d9de8", "#f2c5bd", "#8b83c8", "#514d83"],
-  ["#7db8c6", "#d7e8dc", "#6b9c91", "#416b65"],
-  ["#e8ad83", "#f5d7aa", "#c58d77", "#875b64"],
-  ["#7d91b7", "#d2d4e8", "#7783a8", "#434e78"],
-  ["#91c8aa", "#f4d6a2", "#7fa98c", "#4e7864"]
-];
+const BACKDROP_INFO: Record<Backdrop, { name: string; sky: string; ground: string; hill: string }> = {
+  meadow: { name: "Magic Meadow", sky: "#9ed9ef", ground: "#7abf86", hill: "#4e9e75" },
+  city: { name: "Bright City", sky: "#a9b9e9", ground: "#77839d", hill: "#596a8c" },
+  castle: { name: "Dream Castle", sky: "#b9a5e9", ground: "#8d79bd", hill: "#66559a" }
+};
 
-function getScenes(script: string): Scene[] {
-  const chunks = script.split(/(?=SCENE\s+\d+\s*\[)/i).filter((part) => /^SCENE\s+\d+/i.test(part.trim()));
+function parseScenes(script: string): StoryScene[] {
+  const chunks = script.split(/(?=SCENE\\s+\\d+\\s*\\[)/i).filter((part) => /^SCENE\\s+\\d+/i.test(part.trim()));
   const parsed = chunks.map((chunk, index) => {
-    const lines = chunk.split("\n").map((line) => line.trim());
-    const header = lines[0]?.match(/^SCENE\s+\d+\s*\[[^\]]+\]\s*[—-]\s*(.*)$/i);
+    const lines = chunk.split("\\n").map((line) => line.trim());
+    const header = lines[0]?.match(/^SCENE\\s+\\d+\\s*\\[[^\\]]+\\]\\s*[—-]\\s*(.*)$/i);
     const field = (name: string) => lines.find((line) => line.toLowerCase().startsWith(name.toLowerCase() + ":"))?.slice(name.length + 1).trim() ?? "";
-    return {
-      title: header?.[1] || `Scene ${index + 1}`,
-      visual: field("VISUAL"),
-      action: field("ACTION / VOICEOVER") || field("ACTION"),
-      dialogue: field("DIALOGUE"),
-      caption: field("ON-SCREEN TEXT") || header?.[1] || `Scene ${index + 1}`
-    };
+    return { title: header?.[1] || `Scene ${index + 1}`, visual: field("VISUAL"), action: field("ACTION / VOICEOVER") || field("ACTION"), dialogue: field("DIALOGUE"), caption: field("ON-SCREEN TEXT") || header?.[1] || `Scene ${index + 1}` };
   });
   if (parsed.length) return parsed.slice(0, 6);
-  const title = script.match(/^TITLE:\s*(.+)$/im)?.[1]?.trim() || "A new adventure";
-  return Array.from({ length: 6 }, (_, index) => ({
-    title: [ "The big idea", "A new friend", "The challenge", "A surprising clue", "The brave choice", "A happy ending" ][index],
-    visual: title,
-    action: title,
-    dialogue: "",
-    caption: title
-  }));
+  const title = script.match(/^TITLE:\\s*(.+)$/im)?.[1]?.trim() || "A new adventure";
+  return Array.from({ length: 6 }, (_, i) => ({ title: ["The big idea", "A new friend", "The challenge", "A surprising clue", "The brave choice", "A happy ending"][i], visual: title, action: title, dialogue: "", caption: title }));
 }
 
-function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = 3) {
-  const words = (text || "").split(/\s+/).filter(Boolean);
-  let line = "";
-  let lineCount = 0;
-  for (const word of words) {
-    const next = line ? line + " " + word : word;
-    if (ctx.measureText(next).width > maxWidth && line) {
-      ctx.fillText(line, x, y + lineCount * lineHeight);
-      line = word;
-      lineCount += 1;
-      if (lineCount >= maxLines - 1) break;
-    } else line = next;
-  }
-  if (line && lineCount < maxLines) ctx.fillText(line, x, y + lineCount * lineHeight);
-}
-
-function drawCartoon(ctx: CanvasRenderingContext2D, scene: Scene, index: number, elapsed: number, sceneCount: number) {
-  const width = 720;
-  const height = 1280;
-  const palette = PALETTES[index % PALETTES.length];
-  const local = (elapsed % (45 / sceneCount)) / (45 / sceneCount);
-  const bob = Math.sin(elapsed * 5) * 12;
-  const walk = Math.sin(elapsed * 7) * 20;
-
-  const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, palette[0]);
-  sky.addColorStop(0.68, palette[1]);
-  sky.addColorStop(1, "#f7e8d9");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.fillStyle = "rgba(255,245,207,.92)";
-  ctx.beginPath();
-  ctx.arc(565, 190, 76, 0, Math.PI * 2);
-  ctx.fill();
-
-  for (let cloud = 0; cloud < 3; cloud++) {
-    const cx = ((cloud * 280 + elapsed * (8 + cloud * 3)) % 900) - 90;
-    const cy = 230 + cloud * 115;
-    ctx.fillStyle = "rgba(255,255,255,.48)";
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 75, 25, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 38, cy - 13, 42, 31, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx - 35, cy - 8, 38, 28, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.fillStyle = palette[2];
-  ctx.beginPath();
-  ctx.moveTo(0, 780); ctx.quadraticCurveTo(160, 650, 330, 790); ctx.quadraticCurveTo(520, 630, 720, 770); ctx.lineTo(720, 1280); ctx.lineTo(0, 1280); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = palette[3];
-  ctx.beginPath();
-  ctx.moveTo(0, 900); ctx.quadraticCurveTo(190, 790, 360, 900); ctx.quadraticCurveTo(560, 800, 720, 890); ctx.lineTo(720, 1280); ctx.lineTo(0, 1280); ctx.closePath(); ctx.fill();
-
-  // A few simple buildings give each scene a readable environment.
-  ctx.fillStyle = "rgba(45,57,82,.22)";
-  for (let b = 0; b < 5; b++) {
-    const bx = b * 155 - 20;
-    const bh = 100 + (b % 3) * 42;
-    ctx.fillRect(bx, 790 - bh, 92, bh);
-    ctx.fillStyle = "rgba(255,244,204,.5)";
-    for (let w = 0; w < 2; w++) for (let h = 0; h < 3; h++) ctx.fillRect(bx + 17 + w * 34, 810 - bh + h * 31, 12, 15);
-    ctx.fillStyle = "rgba(45,57,82,.22)";
-  }
-
-  // Main cartoon character: simple vector shapes, animated locally on the canvas.
-  const heroX = 360 + Math.sin(elapsed * 1.2) * 48;
-  const heroY = 860 + bob;
-  ctx.save();
-  ctx.translate(heroX, heroY);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = "#3b3450";
-  ctx.lineWidth = 25;
-  ctx.beginPath(); ctx.moveTo(-28, 105); ctx.lineTo(-42 + walk, 190); ctx.moveTo(28, 105); ctx.lineTo(43 - walk, 190); ctx.stroke();
-  ctx.fillStyle = "#3c4e8b";
-  ctx.beginPath(); ctx.roundRect(-64, 8, 128, 132, 42); ctx.fill();
-  ctx.strokeStyle = "#f0b28e"; ctx.lineWidth = 22;
-  ctx.beginPath(); ctx.moveTo(-55, 40); ctx.lineTo(-105, 100 + walk * .35); ctx.moveTo(55, 40); ctx.lineTo(105, 95 - walk * .35); ctx.stroke();
-  ctx.fillStyle = "#f2bd98";
-  ctx.beginPath(); ctx.arc(0, -55, 78, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#49394a";
-  ctx.beginPath(); ctx.arc(0, -78, 80, Math.PI, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-62, -58, 24, 38, -.5, Math.PI, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#332d3b";
-  ctx.beginPath(); ctx.arc(-27, -54, 7, 0, Math.PI * 2); ctx.arc(28, -54, 7, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#9a4f58"; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(0, -25, 18, .15, Math.PI - .15); ctx.stroke();
-  ctx.restore();
-
-  // Scene card and readable captions.
-  ctx.fillStyle = "rgba(34,30,48,.68)";
-  ctx.beginPath(); ctx.roundRect(34, 48, 652, 94, 24); ctx.fill();
+function makeTextSprite(T: typeof import("three"), text: string, small = false) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024; canvas.height = small ? 180 : 220;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "rgba(29, 31, 54, .82)";
+  ctx.beginPath(); ctx.roundRect(12, 12, 1000, canvas.height - 24, 36); ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.font = "700 23px Arial";
-  ctx.fillText(`CARTTON • SCENE ${String(index + 1).padStart(2, "0")}`, 62, 86);
-  ctx.font = "600 28px Arial";
-  wrapText(ctx, scene.title, 62, 122, 580, 32, 1);
+  ctx.font = small ? "bold 48px Arial" : "bold 56px Arial";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const words = text.split(/\\s+/); let line = ""; const lines: string[] = [];
+  for (const word of words) { const next = line ? line + " " + word : word; if (ctx.measureText(next).width > 920 && line) { lines.push(line); line = word; } else line = next; }
+  if (line) lines.push(line);
+  lines.slice(0, small ? 1 : 2).forEach((value, i, arr) => ctx.fillText(value, 512, canvas.height / 2 + (i - (arr.length - 1) / 2) * 64));
+  const texture = new T.CanvasTexture(canvas);
+  const sprite = new T.Sprite(new T.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
+  sprite.scale.set(small ? 5.8 : 5.8, small ? 1.02 : 1.25, 1);
+  return sprite;
+}
 
-  if (scene.dialogue) {
-    ctx.fillStyle = "rgba(255,255,255,.94)";
-    ctx.beginPath(); ctx.roundRect(46, 1010, 628, 126, 24); ctx.fill();
-    ctx.fillStyle = "#29243b";
-    ctx.font = "700 26px Arial";
-    wrapText(ctx, scene.dialogue, 72, 1060, 575, 34, 2);
+function buildCharacter(T: typeof import("three"), id: CharacterId, expression: Expression) {
+  const info = CHARACTER_INFO[id];
+  const root = new T.Group();
+  const bodyMat = new T.MeshStandardMaterial({ color: info.body, roughness: 0.58 });
+  const accentMat = new T.MeshStandardMaterial({ color: info.accent, roughness: 0.45, metalness: id === "robo" ? 0.55 : 0.05 });
+  const skinMat = new T.MeshStandardMaterial({ color: info.skin, roughness: 0.75 });
+  const darkMat = new T.MeshStandardMaterial({ color: "#302b42", roughness: 0.6 });
+  const whiteMat = new T.MeshStandardMaterial({ color: "#ffffff" });
+  const sphere = (radius: number, material: InstanceType<typeof T.MeshStandardMaterial>, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1) => {
+    const mesh = new T.Mesh(new T.SphereGeometry(radius, 24, 18), material);
+    mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.castShadow = true; root.add(mesh); return mesh;
+  };
+  const capsule = (radius: number, length: number, material: InstanceType<typeof T.MeshStandardMaterial>, x: number, y: number, z: number) => {
+    const mesh = new T.Mesh(new T.CapsuleGeometry(radius, length, 6, 12), material);
+    mesh.position.set(x, y, z); mesh.castShadow = true; root.add(mesh); return mesh;
+  };
+  const torso = capsule(0.48, 0.78, bodyMat, 0, 0.15, 0);
+  torso.scale.set(1.08, 1, 0.72);
+  const head = sphere(id === "robo" ? 0.63 : 0.68, skinMat, 0, 1.36, 0.04, 1.02, 1.05, 0.9);
+  if (id === "robo") {
+    sphere(0.16, accentMat, -0.65, 1.42, 0, 1, 1, 0.65);
+    sphere(0.16, accentMat, 0.65, 1.42, 0, 1, 1, 0.65);
+    sphere(0.22, accentMat, 0, 2.04, 0, 0.7, 0.7, 0.7);
+  } else if (id === "luna") {
+    sphere(0.22, accentMat, -0.54, 1.82, 0, 1, 1, 0.7);
+    sphere(0.22, accentMat, 0.54, 1.82, 0, 1, 1, 0.7);
+    sphere(0.16, accentMat, 0, 2.05, 0, 1, 0.6, 1);
   } else {
-    ctx.fillStyle = "rgba(255,255,255,.94)";
-    ctx.beginPath(); ctx.roundRect(46, 1030, 628, 104, 24); ctx.fill();
-    ctx.fillStyle = "#29243b";
-    ctx.font = "700 28px Arial";
-    wrapText(ctx, scene.caption || scene.action, 72, 1092, 575, 36, 2);
+    sphere(0.72, darkMat, 0, 1.78, -0.08, 1.02, 0.56, 0.94);
+    sphere(0.2, accentMat, 0, 2.12, 0.05, 1.1, 0.45, 0.7);
   }
-
-  ctx.fillStyle = "rgba(255,255,255,.85)";
-  ctx.font = "600 18px Arial";
-  ctx.fillText("45 SECOND CARTOON • MADE WITH CARTTON", 62, 1215);
-  ctx.fillStyle = "rgba(255,255,255,.3)";
-  ctx.fillRect(0, 1250, width, 10);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 1250, width * Math.min(1, (index + local) / sceneCount), 10);
+  const eyeY = 1.43;
+  for (const x of [-0.25, 0.25]) {
+    sphere(0.105, whiteMat, x, eyeY, 0.64, 1, 1.08, 0.5);
+    sphere(expression === "surprised" ? 0.065 : 0.052, darkMat, x, eyeY, 0.69, 1, 1, 0.6);
+  }
+  const smile = new T.Mesh(new T.TorusGeometry(0.16, 0.025, 8, 24, Math.PI), new T.MeshStandardMaterial({ color: "#9b4c58" }));
+  smile.position.set(0, 1.12, 0.64); smile.rotation.z = Math.PI; root.add(smile);
+  const leftArm = new T.Group(); leftArm.position.set(-0.53, 0.58, 0); root.add(leftArm);
+  const rightArm = new T.Group(); rightArm.position.set(0.53, 0.58, 0); root.add(rightArm);
+  for (const arm of [leftArm, rightArm]) {
+    const limb = new T.Mesh(new T.CapsuleGeometry(0.14, 0.52, 5, 10), id === "robo" ? accentMat : skinMat);
+    limb.position.y = -0.32; limb.castShadow = true; arm.add(limb);
+    const hand = new T.Mesh(new T.SphereGeometry(0.17, 16, 12), skinMat); hand.position.y = -0.64; arm.add(hand);
+  }
+  const leftLeg = new T.Group(); leftLeg.position.set(-0.23, -0.5, 0); root.add(leftLeg);
+  const rightLeg = new T.Group(); rightLeg.position.set(0.23, -0.5, 0); root.add(rightLeg);
+  for (const leg of [leftLeg, rightLeg]) {
+    const limb = new T.Mesh(new T.CapsuleGeometry(0.15, 0.44, 5, 10), darkMat); limb.position.y = -0.28; limb.castShadow = true; leg.add(limb);
+    const foot = new T.Mesh(new T.SphereGeometry(0.2, 16, 12), accentMat); foot.scale.set(1.2, 0.65, 1.45); foot.position.set(0, -0.55, 0.12); leg.add(foot);
+  }
+  return { root, leftArm, rightArm, leftLeg, rightLeg, head };
 }
 
 export default function AnimatedVideoStudio({ script }: { script: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rendererRef = useRef<WebGLRenderer | null>(null);
+  const sceneRef = useRef<ThreeScene | null>(null);
+  const heroRef = useRef<ReturnType<typeof buildCharacter> | null>(null);
   const rafRef = useRef<number | null>(null);
-  const recordingRef = useRef<MediaRecorder | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-  const startRef = useRef(0);
-  const scenes = useMemo(() => getScenes(script), [script]);
-  const [previewing, setPreviewing] = useState(false);
+  const stateRef = useRef({ character: "milo" as CharacterId, expression: "happy" as Expression, backdrop: "meadow" as Backdrop, playing: false, recording: false, sceneIndex: 0 });
+  const [character, setCharacter] = useState<CharacterId>("milo");
+  const [expression, setExpression] = useState<Expression>("happy");
+  const [backdrop, setBackdrop] = useState<Backdrop>("meadow");
+  const [sceneIndex, setSceneIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [recording, setRecording] = useState(false);
   const [progress, setProgress] = useState(0);
   const [videoUrl, setVideoUrl] = useState("");
   const [error, setError] = useState("");
+  const scenes = useMemo(() => parseScenes(script), [script]);
+
+  useEffect(() => { stateRef.current = { ...stateRef.current, character, expression, backdrop, sceneIndex }; }, [character, expression, backdrop, sceneIndex]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (ctx && canvas) drawCartoon(ctx, scenes[0], 0, 0, scenes.length);
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
+    let disposed = false;
+    let startedAt = performance.now();
+    let recordStartedAt = 0;
+    let T: typeof import("three");
+    async function setup() {
+      T = await import("three");
+      if (disposed || !canvasRef.current) return;
+      const canvas = canvasRef.current;
+      const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1); renderer.setSize(720, 1280, false);
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+      renderer.outputColorSpace = T.SRGBColorSpace;
+      rendererRef.current = renderer;
+      const scene = new T.Scene();
+      scene.background = new T.Color(BACKDROP_INFO[stateRef.current.backdrop].sky);
+      sceneRef.current = scene;
+      const camera = new T.PerspectiveCamera(34, 720 / 1280, 0.1, 100);
+      camera.position.set(0, 1.4, 8.7); camera.lookAt(0, 0.45, 0);
+      scene.add(new T.HemisphereLight("#ffffff", "#73809a", 2.1));
+      const sun = new T.DirectionalLight("#fff3d7", 3.1); sun.position.set(-3, 7, 6); sun.castShadow = true; scene.add(sun);
+      const ground = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ color: BACKDROP_INFO[stateRef.current.backdrop].ground, roughness: 1 }));
+      ground.rotation.x = -Math.PI / 2; ground.position.y = -1.65; ground.receiveShadow = true; scene.add(ground);
+      const hillMat = new T.MeshStandardMaterial({ color: BACKDROP_INFO[stateRef.current.backdrop].hill, roughness: 1 });
+      for (let i = 0; i < 5; i++) { const hill = new T.Mesh(new T.SphereGeometry(1, 20, 14), hillMat); hill.scale.set(2.2, 0.8, 0.5); hill.position.set((i - 2) * 2.6, -1.4, -3 - (i % 2)); scene.add(hill); }
+      for (let i = 0; i < 5; i++) { const trunk = new T.Mesh(new T.CylinderGeometry(0.08, 0.13, 0.75, 8), new T.MeshStandardMaterial({ color: "#76523c" })); trunk.position.set((i - 2) * 2.2, -0.85, -1.8); scene.add(trunk); const crown = new T.Mesh(new T.SphereGeometry(0.62, 16, 12), new T.MeshStandardMaterial({ color: i % 2 ? "#4d9a76" : "#65ad7d" })); crown.position.set((i - 2) * 2.2, -0.22, -1.8); crown.scale.y = 1.2; scene.add(crown); }
+      const title = makeTextSprite(T, scenes[0]?.title || "Your cartoon story");
+      title.position.set(0, 3.55, 0.2); scene.add(title);
+      const subtitle = makeTextSprite(T, scenes[0]?.dialogue || scenes[0]?.caption || "A new adventure", true);
+      subtitle.position.set(0, -0.9, 0.6); scene.add(subtitle);
+      const hero = buildCharacter(T, stateRef.current.character, stateRef.current.expression);
+      hero.root.position.y = -0.2; scene.add(hero.root); heroRef.current = hero;
+      function animate(now: number) {
+        if (disposed) return;
+        const elapsed = (now - startedAt) / 1000;
+        const state = stateRef.current;
+        const currentScene = state.recording ? Math.min(scenes.length - 1, Math.floor(((now - recordStartedAt) / 1000) / (45 / scenes.length))) : state.sceneIndex;
+        if (state.recording) {
+          const p = Math.min(100, Math.floor(((now - recordStartedAt) / 1000 / 45) * 100));
+          setProgress(p);
+          if (p >= 100) { stateRef.current.recording = false; recorderRef.current?.stop(); setRecording(false); setPlaying(false); }
+        }
+        const heroNow = heroRef.current;
+        if (heroNow) {
+          const active = state.playing || state.recording;
+          const t = active ? elapsed : 0;
+          heroNow.root.position.x = active ? Math.sin(t * 1.1) * 0.22 : 0;
+          heroNow.root.position.y = -0.2 + (active ? Math.abs(Math.sin(t * 4.4)) * 0.13 : 0);
+          heroNow.root.rotation.y = Math.sin(t * 1.1) * 0.12;
+          heroNow.leftArm.rotation.z = active ? Math.sin(t * 5) * 0.48 - 0.2 : -0.12;
+          heroNow.rightArm.rotation.z = active ? -Math.sin(t * 5) * 0.48 + 0.2 : 0.12;
+          heroNow.leftLeg.rotation.x = active ? Math.sin(t * 5) * 0.35 : 0;
+          heroNow.rightLeg.rotation.x = active ? -Math.sin(t * 5) * 0.35 : 0;
+          if (state.expression === "surprised") heroNow.head.rotation.x = Math.sin(t * 2) * 0.08;
+        }
+        const bg = BACKDROP_INFO[state.backdrop];
+        scene.background = new T.Color(bg.sky);
+        const sceneTitle = scene.children.find((item) => item.userData.kind === "title") as import("three").Sprite | undefined;
+        const sceneSubtitle = scene.children.find((item) => item.userData.kind === "subtitle") as import("three").Sprite | undefined;
+        if (state.recording && currentScene !== state.sceneIndex) {
+          stateRef.current.sceneIndex = currentScene; setSceneIndex(currentScene);
+          if (sceneTitle) { scene.remove(sceneTitle); scene.add(makeTextSprite(T, scenes[currentScene]?.title || "Scene")); const s = scene.children[scene.children.length - 1] as import("three").Sprite; s.userData.kind = "title"; s.position.set(0, 3.55, 0.2); }
+          if (sceneSubtitle) { scene.remove(sceneSubtitle); scene.add(makeTextSprite(T, scenes[currentScene]?.dialogue || scenes[currentScene]?.caption || "", true)); const s = scene.children[scene.children.length - 1] as import("three").Sprite; s.userData.kind = "subtitle"; s.position.set(0, -0.9, 0.6); }
+        }
+        renderer.render(scene, camera);
+        rafRef.current = requestAnimationFrame(animate);
+      }
+      const titleSprite = scene.children.find((item) => item instanceof T.Sprite) as import("three").Sprite | undefined;
+      if (titleSprite) titleSprite.userData.kind = "title";
+      const subtitleSprite = scene.children.filter((item) => item instanceof T.Sprite)[1] as import("three").Sprite | undefined;
+      if (subtitleSprite) subtitleSprite.userData.kind = "subtitle";
+      rafRef.current = requestAnimationFrame(animate);
+    }
+    setup().catch((e) => setError(e instanceof Error ? e.message : "3D scene could not be initialized."));
+    return () => { disposed = true; if (rafRef.current) cancelAnimationFrame(rafRef.current); rendererRef.current?.dispose(); rendererRef.current = null; sceneRef.current = null; };
   }, [scenes]);
 
-  useEffect(() => () => {
-    if (videoUrl) URL.revokeObjectURL(videoUrl);
-  }, [videoUrl]);
+  useEffect(() => {
+    if (!sceneRef.current || !heroRef.current) return;
+    import("three").then((T) => {
+      const scene = sceneRef.current; if (!scene) return;
+      scene.remove(heroRef.current!.root);
+      heroRef.current = buildCharacter(T, character, expression);
+      heroRef.current.root.position.y = -0.2; scene.add(heroRef.current.root);
+    });
+  }, [character, expression]);
 
-  function stopAnimation() {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
-    setPreviewing(false);
+  useEffect(() => {
+    if (!sceneRef.current) return;
+    import("three").then((T) => {
+      const scene = sceneRef.current; if (!scene) return;
+      scene.background = new T.Color(BACKDROP_INFO[backdrop].sky);
+      const ground = scene.children.find((item) => item instanceof T.Mesh && item.position.y < -1.6) as import("three").Mesh | undefined;
+      if (ground) (ground.material as import("three").MeshStandardMaterial).color.set(BACKDROP_INFO[backdrop].ground);
+    });
+  }, [backdrop]);
+
+  useEffect(() => {
+    if (!sceneRef.current) return;
+    import("three").then((T) => {
+      const scene = sceneRef.current; if (!scene) return;
+      const oldTitle = scene.children.find((item) => item.userData.kind === "title");
+      const oldSub = scene.children.find((item) => item.userData.kind === "subtitle");
+      if (oldTitle) scene.remove(oldTitle); if (oldSub) scene.remove(oldSub);
+      const title = makeTextSprite(T, scenes[sceneIndex]?.title || "Your cartoon story"); title.userData.kind = "title"; title.position.set(0, 3.55, 0.2); scene.add(title);
+      const sub = makeTextSprite(T, scenes[sceneIndex]?.dialogue || scenes[sceneIndex]?.caption || "", true); sub.userData.kind = "subtitle"; sub.position.set(0, -0.9, 0.6); scene.add(sub);
+    });
+  }, [sceneIndex, scenes]);
+
+  useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
+
+  function togglePreview() {
+    stateRef.current.playing = !stateRef.current.playing;
+    setPlaying(stateRef.current.playing);
   }
 
-  function runPreview(record: boolean) {
+  function renderVideo() {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const started = performance.now();
-    startRef.current = started;
-    const frame = (now: number) => {
-      const elapsed = (now - started) / 1000;
-      const sceneDuration = 45 / scenes.length;
-      const sceneIndex = Math.min(scenes.length - 1, Math.floor(elapsed / sceneDuration));
-      drawCartoon(ctx, scenes[sceneIndex], sceneIndex, elapsed, scenes.length);
-      if (record) {
-        const nextProgress = Math.min(100, Math.floor((elapsed / 45) * 100));
-        setProgress((old) => nextProgress > old ? nextProgress : old);
-        if (elapsed >= 45) {
-          stopAnimation();
-          recordingRef.current?.stop();
-          return;
-        }
-      }
-      rafRef.current = requestAnimationFrame(frame);
-    };
-    rafRef.current = requestAnimationFrame(frame);
-  }
-
-  function playPreview() {
-    setError("");
-    if (previewing) {
-      stopAnimation();
-      return;
-    }
-    setPreviewing(true);
-    runPreview(false);
-  }
-
-  function createVideo() {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    setError("");
-    setVideoUrl("");
-    setProgress(0);
-    if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
-      setError("इस browser में video recording support नहीं है। कृपया updated Chrome या Edge में खोलें।");
-      return;
-    }
+    if (!canvas || typeof MediaRecorder === "undefined" || !canvas.captureStream) { setError("Video recording is not supported in this browser. Try an updated Chrome browser."); return; }
     const mimeType = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((type) => MediaRecorder.isTypeSupported(type));
-    if (!mimeType) {
-      setError("इस browser में supported WebM encoder नहीं मिला।");
-      return;
-    }
+    if (!mimeType) { setError("No supported WebM encoder was found in this browser."); return; }
+    setError(""); setVideoUrl(""); setProgress(0); setSceneIndex(0);
+    stateRef.current.sceneIndex = 0; stateRef.current.recording = true; stateRef.current.playing = true;
     const stream = canvas.captureStream(24);
     const recorder = new MediaRecorder(stream, { mimeType });
-    chunksRef.current = [];
-    recordingRef.current = recorder;
-    recorder.ondataavailable = (event) => {
-      if (event.data.size) chunksRef.current.push(event.data);
-    };
-    recorder.onerror = () => {
-      setError("Video recording में समस्या आई। कृपया फिर से कोशिश करें।");
-      setRecording(false);
-      stopAnimation();
-    };
+    recorderRef.current = recorder; chunksRef.current = [];
+    recorder.ondataavailable = (event) => { if (event.data.size) chunksRef.current.push(event.data); };
+    recorder.onerror = () => { setError("Recording failed. Please try again."); stateRef.current.recording = false; setRecording(false); };
     recorder.onstop = () => {
       const blob = new Blob(chunksRef.current, { type: mimeType });
-      if (blob.size) setVideoUrl(URL.createObjectURL(blob));
-      else setError("Video file खाली बनी। कृपया दोबारा render करें।");
+      if (blob.size) setVideoUrl(URL.createObjectURL(blob)); else setError("The exported video was empty.");
       stream.getTracks().forEach((track) => track.stop());
-      setRecording(false);
+      stateRef.current.playing = false; setPlaying(false); setRecording(false);
     };
-    recorder.start(1000);
-    setRecording(true);
-    setPreviewing(false);
-    runPreview(true);
+    recorder.start(1000); setRecording(true);
+    const started = performance.now();
+    const tick = () => { if (!stateRef.current.recording) return; if ((performance.now() - started) / 1000 >= 45) { stateRef.current.recording = false; recorder.stop(); return; } requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   }
 
   return (
-    <section className="animation-studio" aria-label="Animated video studio">
+    <section className="animation-studio" aria-label="3D animated video studio">
       <div className="animation-heading">
-        <div><span className="step">03</span><div><h3>Your animated video</h3><p>45-second cartoon preview • rendered on your device</p></div></div>
-        <span className="local-pill">LOCAL RENDER</span>
+        <div><span className="step">03</span><div><h3>3D Character Studio</h3><p>Original characters • real-time 3D preview • local rendering</p></div></div>
+        <span className="local-pill">FREE • LOCAL</span>
       </div>
       <div className="animation-layout">
-        <div className="animation-preview">
-          <canvas ref={canvasRef} width={720} height={1280} aria-label="Animated cartoon preview" />
-          {recording && <div className="render-overlay">Rendering locally… {progress}%</div>}
-        </div>
+        <div className="animation-preview"><canvas ref={canvasRef} width={720} height={1280} aria-label="3D cartoon animation preview" />{recording && <div className="render-overlay">Rendering your cartoon… {progress}%</div>}</div>
         <div className="animation-controls">
-          <div className="render-stat"><strong>6</strong><span>story scenes</span></div>
-          <div className="render-stat"><strong>45s</strong><span>target duration</span></div>
-          <div className="render-stat"><strong>720 × 1280</strong><span>vertical format</span></div>
-          <p className="render-note">This first version uses original vector cartoon artwork and simple character motion. It does not call a paid video-generation API. Voice and music will be added in a later milestone.</p>
-          <button className="button button-primary" onClick={playPreview} disabled={recording}>{previewing ? "Pause preview" : "▶ Play animation preview"}</button>
-          <button className="button button-dark" onClick={createVideo} disabled={recording}>{recording ? `Rendering… ${progress}%` : "Create downloadable video"}</button>
+          <label htmlFor="cartton-character">Choose your original character</label>
+          <select id="cartton-character" value={character} onChange={(e) => setCharacter(e.target.value as CharacterId)}>{Object.entries(CHARACTER_INFO).map(([id, info]) => <option key={id} value={id}>{info.name} — {info.description}</option>)}</select>
+          <label htmlFor="cartton-expression">Character expression</label>
+          <select id="cartton-expression" value={expression} onChange={(e) => setExpression(e.target.value as Expression)}><option value="happy">Happy</option><option value="brave">Brave</option><option value="surprised">Surprised</option></select>
+          <label htmlFor="cartton-backdrop">Scene background</label>
+          <select id="cartton-backdrop" value={backdrop} onChange={(e) => setBackdrop(e.target.value as Backdrop)}>{Object.entries(BACKDROP_INFO).map(([id, info]) => <option key={id} value={id}>{info.name}</option>)}</select>
+          <label htmlFor="cartton-scene">Story scene</label>
+          <select id="cartton-scene" value={sceneIndex} onChange={(e) => setSceneIndex(Number(e.target.value))}>{scenes.map((scene, i) => <option key={i} value={i}>Scene {i + 1}: {scene.title}</option>)}</select>
+          <div className="render-stat"><strong>45s</strong><span>video length • 9:16 vertical • 24 fps</span></div>
+          <p className="render-note">Choose an original 3D character, expression and backdrop. Character movement is animated in your browser. No paid video-generation service is used. Voice and music are planned for the next milestone.</p>
+          <button className="button button-primary" onClick={togglePreview} disabled={recording}>{playing ? "Pause animation" : "▶ Play 3D animation"}</button>
+          <button className="button button-dark" onClick={renderVideo} disabled={recording}>{recording ? `Rendering… ${progress}%` : "Create downloadable video"}</button>
           {recording && <div className="render-progress"><span style={{ width: `${progress}%` }} /></div>}
-          {videoUrl && <a className="button button-download" href={videoUrl} download="cartton-45-second-cartoon.webm">↓ Download video (WebM)</a>}
+          {videoUrl && <a className="button button-download" href={videoUrl} download="cartton-3d-cartoon.webm">↓ Download 3D video (WebM)</a>}
           {error && <p className="render-error" role="alert">{error}</p>}
-          <p className="format-note">Export format: WebM. MP4 export will be enabled after browser encoder and device compatibility testing.</p>
+          <p className="format-note">This is a procedural 3D prototype using original geometric characters, not AI-generated cinematic footage. Export is WebM; MP4 requires separate encoder compatibility testing.</p>
         </div>
       </div>
     </section>
