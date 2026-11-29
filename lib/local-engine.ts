@@ -49,6 +49,146 @@ function localize(language: string, en: string, hi: string, hinglish: string): s
   return en;
 }
 
+function localizeStoryPack(pack: StoryPack, language: string): StoryPack {
+  if (language !== "Hindi" && language !== "Hinglish") return pack;
+
+  const translations: Record<string, Record<string, Partial<StoryPack>>> = {
+    Hindi: {
+      Adventure: {
+        hero: "एक जिज्ञासु युवा खोजकर्ता",
+        want: "मानसून आने से पहले खोया हुआ नक्शा ढूँढ़ना",
+        flaw: "खतरे को समझे बिना जल्दबाज़ी करना",
+        obstacle: "ढहता रास्ता और भटकाने वाला सुराग",
+        twist: "नक्शा उसी जगह छिपा है जिसे सबने नज़रअंदाज़ किया",
+        choice: "नक्शा लेने के बजाय फँसे हुए प्रतिद्वंद्वी को बचाना",
+        payoff: "प्रतिद्वंद्वी साथी बन जाता है और दोनों मिलकर असली खज़ाना ढूँढ़ लेते हैं"
+      },
+      Mystery: {
+        hero: "तेज़ समझ वाला युवा जासूस",
+        want: "पता लगाना कि अजीब संदेश कौन भेज रहा है",
+        flaw: "सबूतों पर बहुत जल्दी भरोसा कर लेना",
+        obstacle: "तीन संदिग्ध, जिनके पास भरोसेमंद लगने वाले बहाने हैं",
+        twist: "संदेश जाँच में शामिल किसी अंदरूनी व्यक्ति की चेतावनी हैं",
+        choice: "निर्दोष व्यक्ति को बचाने के लिए अपनी गलती स्वीकार करना",
+        payoff: "रहस्य सुलझ जाता है और भरोसा फिर से बनता है"
+      },
+      Comedy: {
+        hero: "ज़रूरत से ज़्यादा आत्मविश्वासी नया आविष्कारक",
+        want: "शहर की आविष्कार प्रतियोगिता जीतना",
+        flaw: "योजना जाँचे बिना दिखावा करना",
+        obstacle: "ऐसी मशीन जो हर बार उल्टा काम करती है",
+        twist: "मशीन से हुई गड़बड़ी एक असली समस्या हल कर देती है",
+        choice: "अपनी गलती मानकर पड़ोसियों की मदद लेना",
+        payoff: "टीम को खास सामुदायिक पुरस्कार मिलता है"
+      },
+      Fantasy: {
+        hero: "अनोखी शक्ति वाला शांत स्वभाव का शिष्य",
+        want: "अपने गाँव की बुझती रोशनी वापस लाना",
+        flaw: "अपनी छोटी-सी शक्ति को बेकार समझना",
+        obstacle: "ऐसा जंगल जो किसी के झूठ बोलते ही बदल जाता है",
+        twist: "प्राचीन जादू ताकत नहीं, सच्चाई पर प्रतिक्रिया देता है",
+        choice: "छिपाई हुई सच्चाई स्वीकार करना",
+        payoff: "गाँव की रोशनी लौटती है और शिष्य का आत्मविश्वास बढ़ता है"
+      },
+      Superhero: {
+        hero: "शक्तिशाली सूट वाला युवा रक्षक",
+        want: "बिजली गुल होने पर भीड़भरे शहर की रक्षा करना",
+        flaw: "हर समस्या अकेले हल करने की कोशिश करना",
+        obstacle: "शहर की बचाव प्रणालियों में एक के बाद एक खराबी आना",
+        twist: "जिसे खलनायक समझा गया, वह बड़े हादसे को रोकने की कोशिश कर रहा है",
+        choice: "प्रतिद्वंद्वी के साथ काम करना और आम लोगों पर भरोसा करना",
+        payoff: "सबके सहयोग से शहर सुरक्षित हो जाता है"
+      },
+      Moral: {
+        hero: "एक बच्चा जिसे खोया हुआ बटुआ मिलता है",
+        want: "लंबे समय से चाहा हुआ उपहार खरीदना",
+        flaw: "किसी और की चीज़ अपने पास रख लेने का लालच",
+        obstacle: "दोस्त आसान रास्ता अपनाने के लिए उकसाते हैं",
+        twist: "बटुआ ऐसे व्यक्ति का है जिसे पैसों की तुरंत ज़रूरत है",
+        choice: "कोई देख न रहा हो तब भी बटुआ लौटाना",
+        payoff: "बच्चा सच्चा सम्मान और आत्मसम्मान कमाता है"
+      },
+      Educational: {
+        hero: "विज्ञान क्लब का एक उत्साही विद्यार्थी",
+        want: "समझना कि मोहल्ले का तालाब क्यों बदल रहा है",
+        flaw: "बिना जाँच निष्कर्ष निकालना",
+        obstacle: "अलग-अलग अनुमान और अधूरे निरीक्षण",
+        twist: "कारण रोज़मर्रा की एक छोटी आदत है जिसे किसी ने ध्यान नहीं दिया",
+        choice: "सबूत जुटाना और समुदाय को साथ लेकर कदम उठाना",
+        payoff: "तालाब सुधरने लगता है और सीख सभी तक पहुँचती है"
+      }
+    },
+    Hinglish: {
+      Adventure: {
+        hero: "ek curious young explorer",
+        want: "monsoon aane se pehle lost map dhoondhna",
+        flaw: "danger samjhe bina jaldi karna",
+        obstacle: "girta hua raasta aur misleading clue",
+        twist: "map wahi chhupi jagah par hai jise sabne ignore kiya",
+        choice: "map lene ke bajay phase hue rival ko bachana",
+        payoff: "rival ally ban jaata hai aur dono milkar asli treasure dhoondh lete hain"
+      },
+      Mystery: {
+        hero: "ek sharp-minded young detective",
+        want: "pata lagana ki strange messages kaun bhej raha hai",
+        flaw: "evidence par bahut jaldi trust karna",
+        obstacle: "teen suspects jinke alibis believable lagte hain",
+        twist: "messages investigation ke andar se kisi ki warning hain",
+        choice: "innocent person ko bachane ke liye apni mistake accept karna",
+        payoff: "mystery solve hoti hai aur trust wapas banta hai"
+      },
+      Comedy: {
+        hero: "ek overconfident beginner inventor",
+        want: "town ka invention contest jeetna",
+        flaw: "plan test karne se pehle show-off karna",
+        obstacle: "aisi machine jo har baar ulta kaam karti hai",
+        twist: "machine ki accidental gadbad ek real problem solve kar deti hai",
+        choice: "apni galti maan kar neighbours ki help lena",
+        payoff: "team ko special community prize milta hai"
+      },
+      Fantasy: {
+        hero: "ek quiet apprentice jiske paas unusual gift hai",
+        want: "apne village ki bujhti roshni wapas lana",
+        flaw: "apne chhote gift ko useless samajhna",
+        obstacle: "aisa forest jo kisi ke jhooth bolte hi badal jaata hai",
+        twist: "ancient spell power nahi, honesty par react karta hai",
+        choice: "chhupayi hui sachchai accept karna",
+        payoff: "village ki roshni laut aati hai aur apprentice ka confidence badhta hai"
+      },
+      Superhero: {
+        hero: "powerful suit wala ek young guardian",
+        want: "blackout ke dauraan crowded city ko protect karna",
+        flaw: "har problem akela solve karne ki koshish karna",
+        obstacle: "city ke rescue systems mein ek ke baad ek failure",
+        twist: "jise villain samjha gaya, woh bade accident ko rokne ki koshish kar raha hai",
+        choice: "rival ke saath kaam karna aur aam logon par trust karna",
+        payoff: "sabke teamwork se city safe ho jaati hai"
+      },
+      Moral: {
+        hero: "ek child jise lost purse milta hai",
+        want: "kaafi time se chaha hua gift khareedna",
+        flaw: "kisi aur ki cheez apne paas rakhne ka lalach",
+        obstacle: "friends use easy shortcut lene ke liye kehte hain",
+        twist: "purse us person ka hai jise paise ki turant zaroorat hai",
+        choice: "koi dekh na raha ho tab bhi purse return karna",
+        payoff: "child ko genuine respect aur self-respect milta hai"
+      },
+      Educational: {
+        hero: "science club ka ek curious learner",
+        want: "samajhna ki neighbourhood pond kyun badal raha hai",
+        flaw: "check kiye bina conclusion nikaalna",
+        obstacle: "alag-alag guesses aur incomplete observations",
+        twist: "reason ek chhoti everyday habit hai jise kisi ne notice nahi kiya",
+        choice: "evidence collect karna aur community ko action ke liye saath lana",
+        payoff: "pond recover hone lagta hai aur lesson sab tak pahunchta hai"
+      }
+    }
+  };
+
+  const localized = translations[language]?.[pack.genre];
+  return localized ? { ...pack, ...localized } : pack;
+}
+
 function solarSystemPack(language: string): StoryPack {
   const line = (en: string, hi: string, hinglish: string) => localize(language, en, hi, hinglish);
   return {
@@ -123,7 +263,8 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
   const isIronMan = !isProductPromo && !isExplainerMode && !isMotivationalMode && /iron\s*man|आयरन\s*मैन/i.test(t);
   const isSolarSystem = !isProductPromo && !isMotivationalMode && /solar\s*system|सौर\s*मंडल/i.test(t);
   const selectedPack = isSolarSystem ? solarSystemPack(language) : choosePack(t, style);
-  const pack = selectedPack.genre === "Explainer" ? explainerPack(language) : selectedPack;
+  const basePack = selectedPack.genre === "Explainer" ? explainerPack(language) : selectedPack;
+  const pack = localizeStoryPack(basePack, language);
   const c = copy[language] ?? copy.English;
   const isExplainerStyle = pack.genre === "Explainer" || isSolarSystem || /explainer|educational|faceless facts/i.test(style);
   const closingLine = isProductPromo
