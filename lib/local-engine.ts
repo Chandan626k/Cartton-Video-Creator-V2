@@ -341,7 +341,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
         ? localize(language, t + ": A closer look", t + ": एक नज़र", t + ": ek nazar")
         : isExplainerStyle
           ? localize(language, "Understanding " + t, "समझें: " + t, t + ": samajhte hain")
-          : localize(language, "The Secret Behind " + t, t + " के पीछे का रहस्य", t + " ke peeche ka raaz);
+          : localize(language, "The Secret Behind " + t, t + " के पीछे का रहस्य", t + " ke peeche ka raaz");
   const scenes = isIronMan ? ironManScenes(language) : isProductPromo ? productPromoScenes(language, t) : isExplainerStyle ? explainerScenes(language, t, pack, closingLine, isSolarSystem) : [
     {
       beat: c.labels[0],
