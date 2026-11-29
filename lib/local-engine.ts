@@ -294,7 +294,15 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
         ? localize(language, t + ": A closer look", t + ": एक नज़र", t + ": ek nazar")
         : localize(language, "The Secret Behind " + t, t + " के पीछे का रहस्य", t + " ke peeche ka raaz");
   const scenes = isIronMan ? ironManScenes(language) : isProductPromo ? productPromoScenes(language, t) : [
-    { beat: c.labels[0], visual: localize(language, "A close-up reveals a clue connected to " + t + ".", t + " से जुड़ा एक रहस्यमय सुराग दिखाई देता है।", t + " se juda ek mysterious clue saamne aata hai."), action: localize(language, "What if one simple question about " + t + " changed the way you see things?", t + " से जुड़ा एक आसान सवाल आपकी सोच बदल दे तो?", t + " se juda ek simple sawaal aapki soch badal de toh?") },
+    {
+      beat: c.labels[0],
+      visual: isExplainerStyle
+        ? localize(language, "Open with a clear visual of " + t + " and establish the main idea before adding detail.", t + " का एक साफ़ दृश्य दिखाएँ और विस्तार से पहले मुख्य विचार सामने रखें।", t + " ka ek clear visual dikhayein aur main idea pehle introduce karein.")
+        : localize(language, "A close-up reveals a clue connected to " + t + ".", t + " से जुड़ा एक रहस्यमय सुराग दिखाई देता है।", t + " se juda ek mysterious clue saamne aata hai."),
+      action: isExplainerStyle
+        ? localize(language, "Start with one question: what should viewers understand first about " + t + "?", "सवाल से शुरुआत करें: दर्शकों को " + t + " के बारे में सबसे पहले क्या समझना चाहिए?", "Sawaal se shuru karein: viewers ko " + t + " ke baare mein sabse pehle kya samajhna chahiye?")
+        : localize(language, "What if one simple question about " + t + " changed the way you see things?", t + " से जुड़ा एक आसान सवाल आपकी सोच बदल दे तो?", t + " se juda ek simple sawaal aapki soch badal de toh?")
+    },
     { beat: c.labels[1], visual: localize(language, "Introduce " + pack.hero + " in a vivid location.", pack.hero + " का परिचय एक जीवंत जगह पर दें।", pack.hero + " ko ek lively location mein introduce karein."), action: localize(language, "The character wants to " + pack.want + ". Their weakness is " + pack.flaw + ".", "किरदार का लक्ष्य है: " + pack.want + "। उसकी कमजोरी है: " + pack.flaw + "।", "Character ka goal hai " + pack.want + ". Uski weakness hai " + pack.flaw + ".") },
     { beat: c.labels[2], visual: localize(language, "The obstacle becomes visible; use quick cuts and reaction shots.", "बाधा सामने आती है; तेज कट और reaction shots दिखाएं।", "Obstacle saamne aata hai; quick cuts aur reaction shots use karein."), action: localize(language, "The plan fails because of " + pack.obstacle + ". The character must rethink the approach.", "योजना " + pack.obstacle + " के कारण विफल हो जाती है। अब किरदार को नया रास्ता सोचना होगा।", "Plan fail hota hai: " + pack.obstacle + ". Ab character ko naya approach sochna hoga.") },
     { beat: c.labels[3], visual: localize(language, "A dramatic reveal reframes what the audience thought was happening.", "एक नाटकीय खुलासा दर्शकों की अब तक की सोच बदल देता है।", "Ek dramatic reveal audience ki soch badal deta hai."), action: localize(language, "The surprising truth: " + pack.twist + ".", "चौंकाने वाला सच: " + pack.twist + "।", "Unexpected truth: " + pack.twist + ".") },
