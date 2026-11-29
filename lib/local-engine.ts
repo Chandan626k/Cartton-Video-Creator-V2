@@ -40,7 +40,7 @@ function choosePack(topic: string, style: string): StoryPack {
     : /cartoon story/.test(styleText) ? 0
     : null;
   const fallbackIndex = Math.abs([...topic].reduce((n, c) => n + c.charCodeAt(0), 0)) % packs.length;
-  const selectedIndex = styleIndex === 8 ? 8 : topicIndex ?? styleIndex ?? fallbackIndex;
+  const selectedIndex = styleIndex === 8 ? 8 : styleIndex === 7 || styleIndex === 5 ? styleIndex : topicIndex ?? styleIndex ?? fallbackIndex;
   return packs[selectedIndex];
 }
 function localize(language: string, en: string, hi: string, hinglish: string): string {
