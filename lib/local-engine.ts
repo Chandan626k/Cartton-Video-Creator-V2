@@ -255,6 +255,43 @@ function productPromoScenes(language: string, topic: string) {
   ];
 }
 
+
+function explainerScenes(language: string, topic: string, pack: StoryPack, closingLine: string) {
+  const line = (en: string, hi: string, hinglish: string) => localize(language, en, hi, hinglish);
+  return [
+    {
+      beat: line("THE QUESTION", "मुख्य सवाल", "MAIN SAWAAL"),
+      visual: line("Open on a clean title card and a clear visual of " + topic + ".", topic + " का नाम और उससे जुड़ा साफ़ दृश्य दिखाएँ।", topic + " ka title aur usse juda clear visual dikhayein."),
+      action: line("Ask what viewers should understand first about " + topic + ".", topic + " के बारे में दर्शकों को सबसे पहले क्या समझना चाहिए, यह सवाल उठाएँ।", topic + " ke baare mein viewers ko sabse pehle kya samajhna chahiye, yeh sawaal uthayein.")
+    },
+    {
+      beat: line("THE CORE IDEA", "मुख्य विचार", "MAIN IDEA"),
+      visual: line("Use a clear labelled diagram to introduce the central idea.", "मुख्य विचार समझाने के लिए साफ़ labels वाला diagram दिखाएँ।", "Main idea samjhane ke liye clear labels wala diagram dikhayein."),
+      action: line("The central idea is to " + pack.want + ".", "मुख्य विचार है: " + pack.want + "।", "Main idea hai: " + pack.want + ".")
+    },
+    {
+      beat: line("A COMMON MISCONCEPTION", "आम गलतफहमी", "COMMON MISUNDERSTANDING"),
+      visual: line("Show an assumption or knowledge gap, then mark what still needs checking.", "आम धारणा या जानकारी की कमी दिखाएँ और बताएँ कि किस बात की जाँच ज़रूरी है।", "Common assumption ya knowledge gap dikhayein aur batayein kis baat ko check karna zaroori hai."),
+      action: line("A common mistake is " + pack.flaw + ". One challenge is " + pack.obstacle + ".", "एक आम गलती है: " + pack.flaw + "। एक चुनौती है: " + pack.obstacle + "।", "Ek common mistake hai: " + pack.flaw + ". Ek challenge hai: " + pack.obstacle + ".")
+    },
+    {
+      beat: line("HOW IT WORKS", "यह कैसे काम करता है", "KAAM KAISE KARTA HAI"),
+      visual: line("Reveal the key connection with arrows and a step-by-step visual.", "मुख्य संबंध को arrows और चरण-दर-चरण दृश्य से समझाएँ।", "Main connection ko arrows aur step-by-step visual se samjhayein."),
+      action: line("The key explanation is: " + pack.twist + ".", "मुख्य बात यह है: " + pack.twist + "।", "Key explanation yeh hai: " + pack.twist + ".")
+    },
+    {
+      beat: line("A PRACTICAL EXAMPLE", "व्यावहारिक उदाहरण", "PRACTICAL EXAMPLE"),
+      visual: line("Show a practical example and label the verified details.", "एक व्यावहारिक उदाहरण दिखाएँ और पुष्ट जानकारी को label करें।", "Ek practical example dikhayein aur verified details ko label karein."),
+      action: line("A responsible way to explain this is to " + pack.choice + ".", "इसे सही तरह समझाने का तरीका है: " + pack.choice + "।", "Ise sahi tarah explain karne ka tareeka hai: " + pack.choice + ".")
+    },
+    {
+      beat: line("THE TAKEAWAY", "निष्कर्ष", "TAKEAWAY"),
+      visual: line("Recap the main idea in a clean summary card, then hold on the final key point.", "मुख्य विचार को साफ़ summary card में दोहराएँ और आख़िरी बात पर ठहरें।", "Main idea ko clear summary card mein repeat karein aur final point par hold karein."),
+      action: line("Takeaway: " + pack.payoff + ". " + closingLine, "निष्कर्ष: " + pack.payoff + "। " + closingLine, "Takeaway: " + pack.payoff + ". " + closingLine)
+    }
+  ];
+}
+
 export function buildLocalScript({ topic, style, language, duration }: LocalBrief): string {
   const t = topic.trim();
   const isProductPromo = /product promo|product promotion|advertisement/i.test(style);
@@ -293,7 +330,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
       : isProductPromo
         ? localize(language, t + ": A closer look", t + ": एक नज़र", t + ": ek nazar")
         : localize(language, "The Secret Behind " + t, t + " के पीछे का रहस्य", t + " ke peeche ka raaz");
-  const scenes = isIronMan ? ironManScenes(language) : isProductPromo ? productPromoScenes(language, t) : [
+  const scenes = isIronMan ? ironManScenes(language) : isProductPromo ? productPromoScenes(language, t) : isExplainerStyle ? explainerScenes(language, t, pack, closingLine) : [
     {
       beat: c.labels[0],
       visual: isExplainerStyle
@@ -359,6 +396,21 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
     : duration === "3–5 minutes"
       ? localize(language, "Long-form expansion is not implemented in Local Writer Brain yet. This draft remains a 45-second short-form version; choose 30–60 seconds for an accurate local output.", "Local Writer Brain में 3–5 मिनट की पूरी कहानी का विस्तार अभी उपलब्ध नहीं है। यह ड्राफ्ट 45 सेकंड का short-form version रहेगा; सही local output के लिए 30–60 seconds चुनें।", "Local Writer Brain mein 3–5 minute long-form expansion abhi available nahi. Yeh draft 45-second short-form version rahega; accurate local output ke liye 30–60 seconds choose karein.")
       : localize(language, "Keep each beat focused; remove any shot that does not move the plot forward.", "हर दृश्य को केंद्रित रखें; जो shot कहानी आगे न बढ़ाए उसे हटाएं।", "Har beat focused rakhein; jo shot plot aage na badhaye use hata dein.");
+  const storyDna = isProductPromo
+    ? localize(language, "Need → product → demonstration → verified details → right fit → decision", "ज़रूरत → उत्पाद → प्रदर्शन → पुष्ट जानकारी → उपयोगिता → फैसला", "Need → product → demo → verified details → right fit → decision")
+    : isExplainerStyle
+      ? localize(language, "Question → core idea → misconception check → explanation → example → takeaway", "सवाल → मुख्य विचार → गलतफहमी की जाँच → व्याख्या → उदाहरण → निष्कर्ष", "Sawaal → main idea → misconception check → explanation → example → takeaway")
+      : "Goal → flaw → obstacle → reveal → meaningful choice → emotional payoff";
+  const qualityCheck = isProductPromo
+    ? localize(language, "Clear need ✓ supplied product details ✓ honest demonstration ✓ limitations ✓ informed decision ✓", "स्पष्ट ज़रूरत ✓ उपलब्ध उत्पाद जानकारी ✓ ईमानदार प्रदर्शन ✓ सीमाएँ ✓ सोच-समझकर फैसला ✓", "Clear need ✓ supplied product details ✓ honest demo ✓ limitations ✓ informed decision ✓")
+    : isExplainerStyle
+      ? localize(language, "Clear question ✓ central idea ✓ misconception checked ✓ evidence-aware explanation ✓ practical example ✓ takeaway ✓", "साफ़ सवाल ✓ मुख्य विचार ✓ गलतफहमी की जाँच ✓ प्रमाण-आधारित व्याख्या ✓ व्यावहारिक उदाहरण ✓ निष्कर्ष ✓", "Clear sawaal ✓ main idea ✓ misconception check ✓ evidence-aware explanation ✓ practical example ✓ takeaway ✓")
+      : localize(language, "One clear goal ✓ escalating obstacle ✓ meaningful reveal ✓ active choice ✓ consequence and payoff ✓", "स्पष्ट लक्ष्य ✓ बढ़ती चुनौती ✓ सार्थक खुलासा ✓ सक्रिय फैसला ✓ परिणाम और सीख ✓", "Clear goal ✓ rising obstacle ✓ meaningful reveal ✓ active choice ✓ consequence and payoff ✓");
+  const musicGuide = isExplainerStyle
+    ? localize(language, "Light educational background music, calm and unobtrusive", "हल्का, शांत और ध्यान न भटकाने वाला शैक्षिक संगीत", "Light educational background music, calm aur unobtrusive")
+    : isProductPromo
+      ? localize(language, "Clean, modern product-bed music kept below the narration", "साफ़ और आधुनिक product music, narration से धीमा", "Clean modern product music, narration se low")
+      : c.music;
   return [
     "TITLE: " + title,
     "TOPIC: " + t,
@@ -368,7 +420,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
     "PLANNED RUNTIME: " + durationSeconds + " seconds",
     ...(languageSupportNote ? ["LANGUAGE SUPPORT NOTE: " + languageSupportNote] : []),
     "STYLE GUIDE: " + styleGuide,
-    "STORY DNA: Goal → flaw → obstacle → reveal → meaningful choice → emotional payoff",
+    "STORY DNA: " + storyDna,
     "",
     ...scenes.flatMap((s, i) => [
       "SCENE " + (i + 1) + " [" + sceneTimes[i] + "] — " + s.beat,
@@ -377,13 +429,19 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
       "DIALOGUE: " + dialogueLines[i],
       "ON-SCREEN TEXT: " + (isIronMan ? ["BLACKOUT", "RESCUE", "DANGER", "THE TRUTH", "TEAMWORK", "CITY SAFE"][i] : (i === 0 ? t.toUpperCase() : s.beat.toUpperCase())),
       "CAMERA: " + (i === 0 ? "Extreme close-up → wide reveal." : i === 3 ? "Slow push-in, then a reveal cut." : i === 4 ? "Close-up → decisive tracking shot." : "Medium shot with expressive reaction and gentle movement."),
-      "SFX: " + (i === 0 ? "City power-down, distant alarms and a soft whoosh." : i === 3 ? "Rising impact and short silence before reveal." : i === 4 ? "Radio chatter, mechanical hum and action hit." : "Light ambience and scene-specific movement."),
+      "SFX: " + (isIronMan
+        ? (i === 0 ? "City power-down, distant alarms and a soft whoosh." : i === 3 ? "Rising impact and short silence before reveal." : i === 4 ? "Radio chatter, mechanical hum and action hit." : "Light rescue-site ambience and scene-specific movement.")
+        : isProductPromo
+          ? (i === 0 ? "Soft product reveal and a gentle transition cue." : "Subtle tactile sounds and clean, low-volume ambience.")
+          : isExplainerStyle
+            ? (i === 0 ? "Soft opening tone and quiet room ambience." : i === 3 ? "Gentle transition chime." : "Quiet educational ambience; keep narration prominent.")
+            : (i === 0 ? "Curious discovery cue and light ambience." : i === 3 ? "Brief reveal sting." : i === 4 ? "Warm decision cue." : "Light scene-specific ambience.")),
       ""
     ]),
-    "MUSIC: " + c.music + ". Keep narration clear and music below dialogue.",
+    "MUSIC: " + musicGuide + ". Keep narration clear and music below dialogue.",
     "EDITING: Clear cause-and-effect between scenes, consistent character design, readable captions, purposeful transitions.",
     "DURATION PLAN: " + durationNote,
-    "WRITER BRAIN QUALITY CHECK: One clear goal ✓ escalating obstacle ✓ meaningful reveal ✓ active hero choice ✓ consequence/payoff ✓",
+    "WRITER BRAIN QUALITY CHECK: " + qualityCheck,
     "ORIGINALITY NOTE: Original fan-style draft; commercial use of third-party characters may require permission. Prefer original characters for commercial publishing."
   ].join("\n");
 }
