@@ -37,20 +37,41 @@ const BACKDROP_INFO: Record<Backdrop, { name: string; sky: string; ground: strin
 };
 
 function parseScenes(script: string): StoryScene[] {
-  const chunks = script.split(/(?=SCENE\s+\d+\s*\[)/i).filter((part) => /^SCENE\s+\d+/i.test(part.trim()));
-  const parsed = chunks.map((chunk, index) => {
-    const lines = chunk.split("\n").map((line) => line.trim());
-    const header = lines[0]?.match(/^SCENE\s+\d+\s*\[[^\]]+\]\s*[—-]\s*(.*)$/i);
-    const field = (name: string) => lines.find((line) => line.toLowerCase().startsWith(name.toLowerCase() + ":"))?.slice(name.length + 1).trim() ?? "";
-    return { title: header?.[1] || `Scene ${index + 1}`, visual: field("VISUAL"), action: field("ACTION / VOICEOVER") || field("ACTION"), dialogue: field("DIALOGUE"), caption: field("ON-SCREEN TEXT") || header?.[1] || `Scene ${index + 1}` };
+  const lines = script.replace(/\r\n?/g, "\n").split("\n");
+  const headerPattern = /^(?:#{1,6}\s*)?SCENE\s+(\d+)(?:\s*(?:\[[^\]]*\]|\([^)]*\)))?\s*(?:[—–:-]\s*)?(.*)$/i;
+  const starts = lines.flatMap((line, index) => {
+    const match = line.trim().match(headerPattern);
+    return match ? [{ index, match }] : [];
+  });
+  const parsed = starts.map(({ index, match }, sceneIndex) => {
+    const end = starts[sceneIndex + 1]?.index ?? lines.length;
+    const sceneLines = lines.slice(index + 1, end).map((line) =>
+      line.trim().replace(/^[-*]\s+/, "").replace(/^\*\*(.+?)\*\*\s*:\s*/, "$1:").replace(/^\*\*(.+?):\*\*\s*/, "$1:")
+    );
+    const field = (...names: string[]) => {
+      const pattern = new RegExp(`^(?:${names.join("|")})\\s*:\\s*(.*)$`, "i");
+      return sceneLines.map((line) => line.match(pattern)).find(Boolean)?.[1]?.trim() ?? "";
+    };
+    const title = (match[2] ?? "").replace(/^\[?\d{1,2}:\d{2}\s*[–—-]\s*\d{1,2}:\d{2}\]?\s*[—–:-]?\s*/, "").trim() || `Scene ${match[1] || sceneIndex + 1}`;
+    return {
+      title,
+      visual: field("VISUAL", "VISUAL DIRECTION", "VISUALS", "VISUAL / ACTION DIRECTION"),
+      action: field("ACTION / VOICEOVER", "ACTION / VOICE-OVER", "ACTION", "NARRATION", "VOICEOVER", "VOICE-OVER"),
+      dialogue: field("DIALOGUE", "SPOKEN DIALOGUE", "SPOKEN NARRATION/DIALOGUE"),
+      caption: field("ON-SCREEN TEXT", "ON SCREEN TEXT", "SCREEN TEXT", "CAPTION", "TEXT") || title
+    };
   });
   if (parsed.length) {
-    // Pair the six writer scenes into three four-second story beats.
-    const groups = [parsed.slice(0, 2), parsed.slice(2, 4), parsed.slice(4, 6)].filter((group) => group.length);
+    // Preserve every parsed scene while keeping the studio's three-beat timeline.
+    const groups = [0, 1, 2].map((groupIndex) => {
+      const start = Math.floor((groupIndex * parsed.length) / 3);
+      const end = Math.floor(((groupIndex + 1) * parsed.length) / 3);
+      return parsed.slice(start, end);
+    }).filter((group) => group.length);
     return groups.map((group) => ({
       title: group.map((item) => item.title).join(" • "),
-      visual: group.map((item) => item.visual).join(" "),
-      action: group.map((item) => item.action).join(" "),
+      visual: group.map((item) => item.visual).filter(Boolean).join(" "),
+      action: group.map((item) => item.action).filter(Boolean).join(" "),
       dialogue: group.map((item) => item.dialogue).filter(Boolean).join(" "),
       caption: group.map((item) => item.caption).filter(Boolean).join(" • ")
     }));
