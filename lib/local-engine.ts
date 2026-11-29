@@ -13,7 +13,8 @@ const packs: StoryPack[] = [
   { genre: "Superhero", hero: "a young guardian with a powerful suit", want: "protect a crowded city during a blackout", flaw: "trying to solve every problem alone", obstacle: "a chain reaction across the city's rescue systems", twist: "the apparent villain is trying to prevent a larger accident", choice: "work with the rival and trust ordinary people to help", payoff: "the city is safe because everyone contributes" },
   { genre: "Moral", hero: "a child who finds a lost purse", want: "buy a long-awaited gift", flaw: "keeping something that is not theirs", obstacle: "friends encouraging an easy shortcut", twist: "the purse belongs to someone who urgently needs the money", choice: "return it even when nobody is watching", payoff: "the child earns genuine respect and self-respect" },
   { genre: "Educational", hero: "a playful young science club member", want: "understand why the neighbourhood pond is changing", flaw: "jumping to conclusions", obstacle: "conflicting guesses and incomplete observations", twist: "the cause is a small everyday habit nobody noticed", choice: "collect evidence and invite the community to act", payoff: "the pond begins recovering and the lesson spreads" },
-  { genre: "Explainer", hero: "a curious learner", want: "find a clear answer to an important everyday question", flaw: "accepting the first explanation without checking it", obstacle: "conflicting claims and incomplete information", twist: "one overlooked fact connects the clues", choice: "check reliable evidence and explain the idea simply", payoff: "the answer becomes clear and helps others make a better decision" }
+  { genre: "Explainer", hero: "a curious learner", want: "find a clear answer to an important everyday question", flaw: "accepting the first explanation without checking it", obstacle: "conflicting claims and incomplete information", twist: "one overlooked fact connects the clues", choice: "check reliable evidence and explain the idea simply", payoff: "the answer becomes clear and helps others make a better decision" },
+  { genre: "Product Promo", hero: "a customer comparing practical options", want: "understand whether a product fits an everyday need", flaw: "assuming every marketing claim is proven", obstacle: "unclear features, usage details and limitations", twist: "a clear demonstration shows what the product actually does", choice: "present only verified features and state limitations honestly", payoff: "viewers understand the product's use and can decide whether it suits their needs" }
 ];
 
 const copy: Record<string, { hook: string; close: string; music: string; labels: string[] }> = {
@@ -33,12 +34,14 @@ function choosePack(topic: string, style: string): StoryPack {
     : /adventure|journey|treasure|खजाना|सफर/.test(text) ? 0
     : null;
   const styleText = style.toLowerCase();
-  const styleIndex = /explainer|educational|faceless facts/.test(styleText) ? 7
+  const styleIndex = /product promo|product promotion|advertisement/.test(styleText) ? 8
+    : /explainer|educational|faceless facts/.test(styleText) ? 7
     : /motivational/.test(styleText) ? 5
     : /cartoon story/.test(styleText) ? 0
     : null;
   const fallbackIndex = Math.abs([...topic].reduce((n, c) => n + c.charCodeAt(0), 0)) % packs.length;
-  return packs[topicIndex ?? styleIndex ?? fallbackIndex];
+  const selectedIndex = styleIndex === 8 ? 8 : topicIndex ?? styleIndex ?? fallbackIndex;
+  return packs[selectedIndex];
 }
 function localize(language: string, en: string, hi: string, hinglish: string): string {
   if (language === "Hindi") return hi;
@@ -100,28 +103,47 @@ function ironManScenes(language: string) {
   ];
 }
 
+function productPromoScenes(language: string, topic: string) {
+  const line = (en: string, hi: string, hinglish: string) => localize(language, en, hi, hinglish);
+  return [
+    { beat: line("THE NEED", "ज़रूरत", "THE NEED"), visual: line("Show a familiar everyday situation where someone is considering " + topic + ".", topic + " पर विचार करने वाली रोज़मर्रा की स्थिति दिखाएँ।", topic + " par vichaar karne wali everyday situation dikhayein."), action: line("Open with the need, not an unsupported product promise.", "शुरुआत ज़रूरत से करें, उत्पाद के किसी अप्रमाणित दावे से नहीं।", "Need se shuru karein, kisi unverified product claim se nahi.") },
+    { beat: line("THE PRODUCT", "उत्पाद का परिचय", "THE PRODUCT"), visual: line("Introduce " + topic + " and show its intended use only as described in supplied product details.", topic + " का परिचय दें और उसका उपयोग केवल उपलब्ध उत्पाद जानकारी के अनुसार दिखाएँ।", topic + " introduce karein aur intended use sirf supplied product details ke hisaab se dikhayein."), action: line("Explain what the product is for using confirmed information.", "पुष्ट जानकारी के आधार पर बताएँ कि उत्पाद किस काम के लिए है।", "Confirmed information ke basis par batayein ki product kis kaam ke liye hai.") },
+    { beat: line("THE DEMONSTRATION", "उपयोग का प्रदर्शन", "THE DEMO"), visual: line("Show a simple, clear demonstration without adding features that have not been supplied.", "ऐसा सरल और साफ़ प्रदर्शन दिखाएँ जिसमें कोई अपुष्ट सुविधा न जोड़ी जाए।", "Simple aur clear demo dikhayein; koi aisi feature na jodein jo details mein di hi nahi gayi."), action: line("Demonstrate the stated use step by step.", "बताए गए उपयोग को चरण-दर-चरण दिखाएँ।", "Stated use ko step by step demonstrate karein.") },
+    { beat: line("THE DETAILS", "ज़रूरी जानकारी", "THE DETAILS"), visual: line("Use readable close-ups for verified specifications, ingredients or included items; omit unknown details.", "पुष्ट specifications, ingredients या शामिल वस्तुओं के साफ़ close-up दिखाएँ; अज्ञात जानकारी छोड़ दें।", "Verified specifications, ingredients ya included items ke readable close-ups dikhayein; unknown details omit karein."), action: line("Highlight only details that can be checked against the product information.", "सिर्फ वही जानकारी बताएँ जिसे उत्पाद के विवरण से जाँचा जा सके।", "Sirf wahi details highlight karein jo product information se verify ho sakein.") },
+    { beat: line("THE RIGHT FIT", "किसके लिए उपयोगी", "THE RIGHT FIT"), visual: line("Show a realistic use context and make any important limitation easy to notice.", "उपयोग की वास्तविक स्थिति दिखाएँ और किसी भी ज़रूरी सीमा को साफ़ रखें।", "Realistic use context dikhayein aur important limitation ko clearly batayein."), action: line("Explain who may find it useful and avoid guarantees or exaggerated comparisons.", "बताएँ कि किन लोगों के लिए यह उपयोगी हो सकता है; गारंटी या बढ़ा-चढ़ाकर तुलना न करें।", "Batayein kin logon ke liye yeh useful ho sakta hai; guarantee ya exaggerated comparison na karein.") },
+    { beat: line("THE DECISION", "सोच-समझकर फैसला", "THE DECISION"), visual: line("End with the product, its verified details and a clean, readable final frame.", "उत्पाद, उसकी पुष्ट जानकारी और साफ़ अंतिम दृश्य के साथ समाप्त करें।", "Product, uski verified details aur clean final frame ke saath end karein."), action: line("Invite viewers to review the details and decide whether it fits their needs.", "दर्शकों को विवरण देखकर अपनी ज़रूरत के अनुसार फैसला करने के लिए कहें।", "Viewers ko details check karke apni need ke hisaab se decision lene ke liye invite karein.") }
+  ];
+}
+
 export function buildLocalScript({ topic, style, language, duration }: LocalBrief): string {
   const t = topic.trim();
-  const isIronMan = /iron\s*man|आयरन\s*मैन/i.test(t);
-  const isSolarSystem = /solar\s*system|सौर\s*मंडल/i.test(t);
+  const isProductPromo = /product promo|product promotion|advertisement/i.test(style);
+  const isIronMan = !isProductPromo && /iron\s*man|आयरन\s*मैन/i.test(t);
+  const isSolarSystem = !isProductPromo && /solar\s*system|सौर\s*मंडल/i.test(t);
   const selectedPack = isSolarSystem ? solarSystemPack(language) : choosePack(t, style);
   const pack = selectedPack.genre === "Explainer" ? explainerPack(language) : selectedPack;
   const c = copy[language] ?? copy.English;
   const isExplainerStyle = pack.genre === "Explainer" || isSolarSystem || /explainer|educational|faceless facts/i.test(style);
-  const closingLine = isSolarSystem
-    ? localize(language, "The solar system becomes clearer when we connect the Sun, the eight planets and their orbits.", "सूर्य, आठ ग्रहों और उनकी कक्षाओं को जोड़कर देखने से सौर मंडल बेहतर समझ आता है।", "Sun, aath planets aur unki orbits ko jodkar dekhne se Solar System better samajh aata hai.")
-    : isExplainerStyle
-      ? localize(language, "Clear explanations begin with good questions and reliable evidence.", "सही समझ की शुरुआत अच्छे सवालों और भरोसेमंद जानकारी से होती है।", "Sahi understanding achhe sawaalon aur reliable information se shuru hoti hai.")
-      : c.close;
-  const styleGuide = style === "Cartoon story"
-    ? (language === "Hindi" ? "3D कार्टून फिल्म लुक, हर दृश्य में एक जैसे किरदार, expressive चेहरे, cinematic lighting और smooth camera movement।" : "3D animated film look, consistent character model, expressive faces, cinematic lighting and smooth camera movement.")
-    : (language === "Hindi" ? "साफ illustrated visuals, मजबूत composition, expressive characters और readable action।" : "Clean illustrated visuals, strong composition, expressive characters and readable action.");
+  const closingLine = isProductPromo
+    ? localize(language, "Review the verified details and decide whether the product fits your needs.", "पुष्ट जानकारी देखकर तय करें कि यह उत्पाद आपकी ज़रूरत के अनुकूल है या नहीं।", "Verified details dekhkar decide karein ki product aapki needs ke liye sahi hai ya nahi.")
+    : isSolarSystem
+      ? localize(language, "The solar system becomes clearer when we connect the Sun, the eight planets and their orbits.", "सूर्य, आठ ग्रहों और उनकी कक्षाओं को जोड़कर देखने से सौर मंडल बेहतर समझ आता है।", "Sun, aath planets aur unki orbits ko jodkar dekhne se Solar System better samajh aata hai.")
+      : isExplainerStyle
+        ? localize(language, "Clear explanations begin with good questions and reliable evidence.", "सही समझ की शुरुआत अच्छे सवालों और भरोसेमंद जानकारी से होती है।", "Sahi understanding achhe sawaalon aur reliable information se shuru hoti hai.")
+        : c.close;
+  const styleGuide = isProductPromo
+    ? localize(language, "Product-focused visuals, clear close-ups, readable labels and no unverified claims.", "उत्पाद पर केंद्रित दृश्य, साफ़ क्लोज़-अप, पढ़ने योग्य जानकारी और बिना जाँचे दावों से बचें।", "Product-focused visuals, clear close-ups, readable labels aur unverified claims se bachein.")
+    : style === "Cartoon story"
+      ? (language === "Hindi" ? "3D कार्टून फिल्म लुक, हर दृश्य में एक जैसे किरदार, expressive चेहरे, cinematic lighting और smooth camera movement।" : "3D animated film look, consistent character model, expressive faces, cinematic lighting and smooth camera movement.")
+      : (language === "Hindi" ? "साफ illustrated visuals, मजबूत composition, expressive characters और readable action।" : "Clean illustrated visuals, strong composition, expressive characters and readable action.");
   const title = isIronMan
     ? localize(language, "Iron Man: The Blackout Rescue", "आयरन मैन: अंधेरे में बचाव", "Iron Man: Andhere Mein Rescue")
     : isSolarSystem
       ? localize(language, "The Solar System: A Journey Around the Sun", "सौर मंडल: सूर्य के चारों ओर एक यात्रा", "Solar System: Suraj ke ird-gird ek safar")
-      : localize(language, "The Secret Behind " + t, t + " के पीछे का रहस्य", t + " ke peeche ka raaz");
-  const scenes = isIronMan ? ironManScenes(language) : [
+      : isProductPromo
+        ? localize(language, t + ": A closer look", t + ": एक नज़र", t + ": ek nazar")
+        : localize(language, "The Secret Behind " + t, t + " के पीछे का रहस्य", t + " ke peeche ka raaz");
+  const scenes = isIronMan ? ironManScenes(language) : isProductPromo ? productPromoScenes(language, t) : [
     { beat: c.labels[0], visual: localize(language, "A close-up reveals a clue connected to " + t + ".", t + " से जुड़ा एक रहस्यमय सुराग दिखाई देता है।", t + " se juda ek mysterious clue saamne aata hai."), action: localize(language, "What if one simple question about " + t + " changed the way you see things?", t + " से जुड़ा एक आसान सवाल आपकी सोच बदल दे तो?", t + " se juda ek simple sawaal aapki soch badal de toh?") },
     { beat: c.labels[1], visual: localize(language, "Introduce " + pack.hero + " in a vivid location.", pack.hero + " का परिचय एक जीवंत जगह पर दें।", pack.hero + " ko ek lively location mein introduce karein."), action: localize(language, "The character wants to " + pack.want + ". Their weakness is " + pack.flaw + ".", "किरदार का लक्ष्य है: " + pack.want + "। उसकी कमजोरी है: " + pack.flaw + "।", "Character ka goal hai " + pack.want + ". Uski weakness hai " + pack.flaw + ".") },
     { beat: c.labels[2], visual: localize(language, "The obstacle becomes visible; use quick cuts and reaction shots.", "बाधा सामने आती है; तेज कट और reaction shots दिखाएं।", "Obstacle saamne aata hai; quick cuts aur reaction shots use karein."), action: localize(language, "The plan fails because of " + pack.obstacle + ". The character must rethink the approach.", "योजना " + pack.obstacle + " के कारण विफल हो जाती है। अब किरदार को नया रास्ता सोचना होगा।", "Plan fail hota hai: " + pack.obstacle + ". Ab character ko naya approach sochna hoga.") },
@@ -148,7 +170,16 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
         localize(language, "Tony: Engineers, isolate the damaged line. I will hold the regulator steady.", "टोनी: इंजीनियरों, खराब लाइन अलग करो। मैं रेगुलेटर स्थिर रखूँगा।", "Tony: Engineers, damaged line isolate karo. Main regulator stable rakhoonga."),
         localize(language, "Tony: The suit gave me power. All of you saved this city.", "टोनी: सूट ने मुझे ताकत दी, लेकिन इस शहर को आप सबने बचाया।", "Tony: Suit ne mujhe power di, lekin city aap sabne bachayi.")
       ]
-    : isExplainerStyle
+    : isProductPromo
+      ? [
+          localize(language, "What everyday need are you trying to solve? Let's take a closer look at " + t + ".", "आप किस रोज़मर्रा की ज़रूरत का हल खोज रहे हैं? आइए, " + t + " को करीब से देखते हैं।", "Aap kis everyday need ka solution dhoondh rahe hain? Aaiye, " + t + " ko closer look dete hain."),
+          localize(language, "Here is the intended use, based on the supplied product details.", "उपलब्ध उत्पाद जानकारी के अनुसार इसका उपयोग यह है।", "Supplied product details ke hisaab se iska intended use yeh hai."),
+          localize(language, "Watch a simple demonstration using confirmed information.", "पुष्ट जानकारी के आधार पर इसका सरल प्रदर्शन देखें।", "Confirmed information ke basis par iska simple demo dekhein."),
+          localize(language, "Check the features and specifications; do not assume details that are not listed.", "सुविधाओं और specifications को जाँचें; जो जानकारी नहीं दी गई है, उसका अनुमान न लगाएँ।", "Features aur specifications check karein; jo details listed nahi hain unka assumption na karein."),
+          localize(language, "Consider who it may suit and what its limitations are.", "देखें कि यह किन लोगों के लिए उपयोगी हो सकता है और इसकी सीमाएँ क्या हैं।", "Dekhein yeh kin logon ke liye useful ho sakta hai aur iski limitations kya hain."),
+          localize(language, "Review the details and decide whether it fits your needs.", "जानकारी देखकर तय करें कि यह आपकी ज़रूरत के अनुकूल है या नहीं।", "Details review karke decide karein ki yeh aapki needs ke liye fit hai ya nahi.")
+        ]
+      : isExplainerStyle
       ? [
           localize(language, "Let's start with one clear question: " + t + ".", "एक साफ सवाल से शुरुआत करते हैं: " + t + "।", "Ek clear sawaal se shuru karte hain: " + t + "."),
           localize(language, "First, separate facts from assumptions.", "पहले तथ्यों और धारणाओं को अलग करते हैं।", "Pehle facts aur assumptions ko alag karte hain."),
