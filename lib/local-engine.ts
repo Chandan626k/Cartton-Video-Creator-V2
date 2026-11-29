@@ -264,7 +264,7 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
   const isSolarSystem = !isProductPromo && !isMotivationalMode && /solar\s*system|सौर\s*मंडल/i.test(t);
   const selectedPack = isSolarSystem ? solarSystemPack(language) : choosePack(t, style);
   const basePack = selectedPack.genre === "Explainer" ? explainerPack(language) : selectedPack;
-  const pack = localizeStoryPack(basePack, language);
+  const pack = isSolarSystem ? basePack : localizeStoryPack(basePack, language);
   const c = copy[language] ?? copy.English;
   const isExplainerStyle = pack.genre === "Explainer" || isSolarSystem || /explainer|educational|faceless facts/i.test(style);
   const closingLine = isProductPromo
