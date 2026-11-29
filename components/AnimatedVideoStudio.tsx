@@ -174,6 +174,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
   const [error, setError] = useState("");
   const scenes = useMemo(() => parseScenes(script), [script]);
   const runtimeSeconds = useMemo(() => parseRuntimeSeconds(script), [script]);
+  const usesIronManRescueEnvironments = /iron\\s*man|tony\\s*stark|आयरन\\s*मैन|citywide blackout/i.test(script);
 
   useEffect(() => { stateRef.current = { ...stateRef.current, character, expression, backdrop, sceneIndex }; }, [character, expression, backdrop, sceneIndex]);
 
@@ -237,6 +238,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
         const isActivePlayback = state.recording || state.playing;
         const elapsedSeconds = Math.max(0, (now - recordStartedAtRef.current) / 1000);
         const currentScene = isActivePlayback ? Math.min(scenes.length - 1, Math.floor(elapsedSeconds / (runtimeSeconds / scenes.length))) : state.sceneIndex;
+        const environmentIndex = Math.min(storyEnvironments.length - 1, Math.floor((currentScene / scenes.length) * storyEnvironments.length));
         if (state.recording) {
           const p = Math.min(100, Math.floor(((now - recordStartedAtRef.current) / 1000 / runtimeSeconds) * 100));
           setProgress(p);
@@ -276,8 +278,8 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
         }
         const bg = BACKDROP_INFO[state.backdrop];
         const sceneSkies = ["#657fae", "#26364f", "#315d75"];
-        scene.background = new T.Color(isActivePlayback ? sceneSkies[currentScene] : bg.sky);
-        storyEnvironments.forEach((group, index) => { group.visible = isActivePlayback && index === currentScene; });
+        scene.background = new T.Color(isActivePlayback && usesIronManRescueEnvironments ? sceneSkies[environmentIndex] : bg.sky);
+        storyEnvironments.forEach((group, index) => { group.visible = isActivePlayback && usesIronManRescueEnvironments && index === environmentIndex; });
         const sceneTitle = scene.children.find((item) => item.userData.kind === "title") as import("three").Sprite | undefined;
         const sceneSubtitle = scene.children.find((item) => item.userData.kind === "subtitle") as import("three").Sprite | undefined;
         if (isActivePlayback && currentScene !== state.sceneIndex) {
@@ -296,7 +298,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
     }
     setup().catch((e) => setError(e instanceof Error ? e.message : "3D scene could not be initialized."));
     return () => { disposed = true; if (rafRef.current) cancelAnimationFrame(rafRef.current); rendererRef.current?.dispose(); rendererRef.current = null; sceneRef.current = null; };
-  }, [scenes, runtimeSeconds]);
+  }, [scenes, runtimeSeconds, usesIronManRescueEnvironments]);
 
   useEffect(() => {
     if (!sceneRef.current || !heroRef.current) return;
