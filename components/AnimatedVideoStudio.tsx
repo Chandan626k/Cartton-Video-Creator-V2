@@ -174,7 +174,7 @@ export default function AnimatedVideoStudio({ script }: { script: string }) {
   const [error, setError] = useState("");
   const scenes = useMemo(() => parseScenes(script), [script]);
   const runtimeSeconds = useMemo(() => parseRuntimeSeconds(script), [script]);
-  const usesIronManRescueEnvironments = /iron\\s*man|tony\\s*stark|आयरन\\s*मैन|citywide blackout/i.test(script);
+  const usesIronManRescueEnvironments = /iron\s*man|tony\s*stark|आयरन\s*मैन|citywide blackout/i.test(script);
 
   useEffect(() => { stateRef.current = { ...stateRef.current, character, expression, backdrop, sceneIndex }; }, [character, expression, backdrop, sceneIndex]);
 
