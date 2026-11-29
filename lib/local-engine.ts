@@ -118,8 +118,10 @@ function productPromoScenes(language: string, topic: string) {
 export function buildLocalScript({ topic, style, language, duration }: LocalBrief): string {
   const t = topic.trim();
   const isProductPromo = /product promo|product promotion|advertisement/i.test(style);
-  const isIronMan = !isProductPromo && /iron\s*man|आयरन\s*मैन/i.test(t);
-  const isSolarSystem = !isProductPromo && /solar\s*system|सौर\s*मंडल/i.test(t);
+  const isExplainerMode = /explainer|educational|faceless facts/i.test(style);
+  const isMotivationalMode = /motivational/i.test(style);
+  const isIronMan = !isProductPromo && !isExplainerMode && !isMotivationalMode && /iron\s*man|आयरन\s*मैन/i.test(t);
+  const isSolarSystem = !isProductPromo && !isMotivationalMode && /solar\s*system|सौर\s*मंडल/i.test(t);
   const selectedPack = isSolarSystem ? solarSystemPack(language) : choosePack(t, style);
   const pack = selectedPack.genre === "Explainer" ? explainerPack(language) : selectedPack;
   const c = copy[language] ?? copy.English;
