@@ -130,7 +130,14 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
       ? localize(language, "The solar system becomes clearer when we connect the Sun, the eight planets and their orbits.", "सूर्य, आठ ग्रहों और उनकी कक्षाओं को जोड़कर देखने से सौर मंडल बेहतर समझ आता है।", "Sun, aath planets aur unki orbits ko jodkar dekhne se Solar System better samajh aata hai.")
       : isExplainerStyle
         ? localize(language, "Clear explanations begin with good questions and reliable evidence.", "सही समझ की शुरुआत अच्छे सवालों और भरोसेमंद जानकारी से होती है।", "Sahi understanding achhe sawaalon aur reliable information se shuru hoti hai.")
-        : c.close;
+        : pack.genre === "Superhero"
+          ? c.close
+          : localize(
+              language,
+              "The final choice shows what the character has learned.",
+              "अंतिम फैसला दिखाता है कि किरदार ने क्या सीखा।",
+              "Final decision dikhata hai ki character ne kya seekha."
+            );
   const styleGuide = isProductPromo
     ? localize(language, "Product-focused visuals, clear close-ups, readable labels and no unverified claims.", "उत्पाद पर केंद्रित दृश्य, साफ़ क्लोज़-अप, पढ़ने योग्य जानकारी और बिना जाँचे दावों से बचें।", "Product-focused visuals, clear close-ups, readable labels aur unverified claims se bachein.")
     : style === "Cartoon story"
