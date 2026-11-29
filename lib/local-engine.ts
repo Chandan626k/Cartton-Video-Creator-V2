@@ -256,7 +256,7 @@ function productPromoScenes(language: string, topic: string) {
 }
 
 
-function explainerScenes(language: string, topic: string, pack: StoryPack, closingLine: string) {
+function explainerScenes(language: string, topic: string, pack: StoryPack, closingLine: string, isSolarSystem: boolean) {
   const line = (en: string, hi: string, hinglish: string) => localize(language, en, hi, hinglish);
   return [
     {
@@ -267,27 +267,37 @@ function explainerScenes(language: string, topic: string, pack: StoryPack, closi
     {
       beat: line("THE CORE IDEA", "मुख्य विचार", "MAIN IDEA"),
       visual: line("Use a clear labelled diagram to introduce the central idea.", "मुख्य विचार समझाने के लिए साफ़ labels वाला diagram दिखाएँ।", "Main idea samjhane ke liye clear labels wala diagram dikhayein."),
-      action: line("The central idea is to " + pack.want + ".", "मुख्य विचार है: " + pack.want + "।", "Main idea hai: " + pack.want + ".")
+      action: isSolarSystem
+        ? line("The central idea is to " + pack.want + ".", "मुख्य विचार है: " + pack.want + "।", "Main idea hai: " + pack.want + ".")
+        : line("Define " + topic + " in one concise, accurate sentence using supplied or verified information.", topic + " को उपलब्ध या जाँची हुई जानकारी के आधार पर एक संक्षिप्त और सटीक वाक्य में समझाएँ।", topic + " ko supplied ya verified information ke basis par ek concise aur accurate sentence mein samjhayen.")
     },
     {
       beat: line("A COMMON MISCONCEPTION", "आम गलतफहमी", "COMMON MISUNDERSTANDING"),
       visual: line("Show an assumption or knowledge gap, then mark what still needs checking.", "आम धारणा या जानकारी की कमी दिखाएँ और बताएँ कि किस बात की जाँच ज़रूरी है।", "Common assumption ya knowledge gap dikhayein aur batayein kis baat ko check karna zaroori hai."),
-      action: line("A common mistake is " + pack.flaw + ". One challenge is " + pack.obstacle + ".", "एक आम गलती है: " + pack.flaw + "। एक चुनौती है: " + pack.obstacle + "।", "Ek common mistake hai: " + pack.flaw + ". Ek challenge hai: " + pack.obstacle + ".")
+      action: isSolarSystem
+        ? line("A common mistake is " + pack.flaw + ". One challenge is " + pack.obstacle + ".", "एक आम गलती है: " + pack.flaw + "। एक चुनौती है: " + pack.obstacle + "।", "Ek common mistake hai: " + pack.flaw + ". Ek challenge hai: " + pack.obstacle + ".")
+        : line("Check one common claim about " + topic + " against a reliable source; if it cannot be verified, present it as an open question rather than a fact.", topic + " से जुड़े किसी आम दावे को भरोसेमंद स्रोत से जाँचें; पुष्टि न हो तो उसे तथ्य की तरह नहीं, सवाल की तरह रखें।", topic + " se jude ek common claim ko reliable source se check karein; verify na ho to use fact nahi, open question ki tarah rakhein.")
     },
     {
       beat: line("HOW IT WORKS", "यह कैसे काम करता है", "KAAM KAISE KARTA HAI"),
       visual: line("Reveal the key connection with arrows and a step-by-step visual.", "मुख्य संबंध को arrows और चरण-दर-चरण दृश्य से समझाएँ।", "Main connection ko arrows aur step-by-step visual se samjhayein."),
-      action: line("The key explanation is: " + pack.twist + ".", "मुख्य बात यह है: " + pack.twist + "।", "Key explanation yeh hai: " + pack.twist + ".")
+      action: isSolarSystem
+        ? line("The key explanation is: " + pack.twist + ".", "मुख्य बात यह है: " + pack.twist + "।", "Key explanation yeh hai: " + pack.twist + ".")
+        : line("Break down the main process or relationship behind " + topic + " into clear steps, using only supplied or verified facts.", topic + " के पीछे की मुख्य प्रक्रिया या संबंध को साफ़ चरणों में समझाएँ और केवल उपलब्ध या सत्यापित तथ्यों का उपयोग करें।", topic + " ke main process ya relationship ko clear steps mein samjhayen aur sirf supplied ya verified facts use karein.")
     },
     {
       beat: line("A PRACTICAL EXAMPLE", "व्यावहारिक उदाहरण", "PRACTICAL EXAMPLE"),
       visual: line("Show a practical example and label the verified details.", "एक व्यावहारिक उदाहरण दिखाएँ और पुष्ट जानकारी को label करें।", "Ek practical example dikhayein aur verified details ko label karein."),
-      action: line("A responsible way to explain this is to " + pack.choice + ".", "इसे सही तरह समझाने का तरीका है: " + pack.choice + "।", "Ise sahi tarah explain karne ka tareeka hai: " + pack.choice + ".")
+      action: isSolarSystem
+        ? line("A responsible way to explain this is to " + pack.choice + ".", "इसे सही तरह समझाने का तरीका है: " + pack.choice + "।", "Ise sahi tarah explain karne ka tareeka hai: " + pack.choice + ".")
+        : line("Show a concrete everyday or classroom example of " + topic + " and label any simplification.", topic + " का रोज़मर्रा या कक्षा से जुड़ा ठोस उदाहरण दिखाएँ और किसी भी सरलीकरण को स्पष्ट करें।", topic + " ka everyday ya classroom example dikhayein aur kisi bhi simplification ko clearly label karein.")
     },
     {
       beat: line("THE TAKEAWAY", "निष्कर्ष", "TAKEAWAY"),
       visual: line("Recap the main idea in a clean summary card, then hold on the final key point.", "मुख्य विचार को साफ़ summary card में दोहराएँ और आख़िरी बात पर ठहरें।", "Main idea ko clear summary card mein repeat karein aur final point par hold karein."),
-      action: line("Takeaway: " + pack.payoff + ". " + closingLine, "निष्कर्ष: " + pack.payoff + "। " + closingLine, "Takeaway: " + pack.payoff + ". " + closingLine)
+      action: isSolarSystem
+        ? line("Takeaway: " + pack.payoff + ". " + closingLine, "निष्कर्ष: " + pack.payoff + "। " + closingLine, "Takeaway: " + pack.payoff + ". " + closingLine)
+        : line("Summarize the key points about " + topic + " and leave viewers with one useful question to explore next. " + closingLine, topic + " के मुख्य बिंदुओं का सार बताएँ और आगे जानने के लिए एक उपयोगी सवाल छोड़ें। " + closingLine, topic + " ke key points summarize karein aur aage explore karne ke liye ek useful sawaal chhodein. " + closingLine)
     }
   ];
 }
@@ -329,8 +339,10 @@ export function buildLocalScript({ topic, style, language, duration }: LocalBrie
       ? localize(language, "The Solar System: A Journey Around the Sun", "सौर मंडल: सूर्य के चारों ओर एक यात्रा", "Solar System: Suraj ke ird-gird ek safar")
       : isProductPromo
         ? localize(language, t + ": A closer look", t + ": एक नज़र", t + ": ek nazar")
-        : localize(language, "The Secret Behind " + t, t + " के पीछे का रहस्य", t + " ke peeche ka raaz");
-  const scenes = isIronMan ? ironManScenes(language) : isProductPromo ? productPromoScenes(language, t) : isExplainerStyle ? explainerScenes(language, t, pack, closingLine) : [
+        : isExplainerStyle
+          ? localize(language, "Understanding " + t, "समझें: " + t, t + ": samajhte hain")
+          : localize(language, "The Secret Behind " + t, t + " के पीछे का रहस्य", t + " ke peeche ka raaz);
+  const scenes = isIronMan ? ironManScenes(language) : isProductPromo ? productPromoScenes(language, t) : isExplainerStyle ? explainerScenes(language, t, pack, closingLine, isSolarSystem) : [
     {
       beat: c.labels[0],
       visual: isExplainerStyle
