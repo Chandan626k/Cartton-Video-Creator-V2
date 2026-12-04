@@ -25,6 +25,18 @@ function getText(data: unknown): string {
   return textParts.join("\n").trim();
 }
 
+function getProviderError(data: unknown, apiKey: string): string {
+  if (!data || typeof data !== "object") return "Google returned a non-JSON error response.";
+  const root = data as { error?: { message?: unknown; status?: unknown; code?: unknown } };
+  const message = typeof root.error?.message === "string" ? root.error.message : "";
+  const status = typeof root.error?.status === "string" ? root.error.status : "";
+  const safeMessage = (message || "No provider error message was supplied.")
+    .replaceAll(apiKey, "[REDACTED]")
+    .replace(/[\r\n\t]+/g, " ")
+    .slice(0, 500);
+  return [status, safeMessage].filter(Boolean).join(": ");
+}
+
 export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
@@ -81,32 +93,54 @@ export async function POST(request: Request) {
     const data: unknown = await response.json().catch(() => null);
 
     if (!response.ok) {
+      const providerError = getProviderError(data, apiKey);
+      console.error("[Gemini API] Provider request failed", {
+        httpStatus: response.status,
+        providerError,
+        model: GEMINI_MODEL
+      });
+
       if (response.status === 429) {
         return NextResponse.json(
           { error: "Gemini Free Tier limit reached. Please wait and try again later. No paid fallback is enabled." },
           { status: 429 }
         );
       }
+
       if (response.status === 401 || response.status === 403) {
         return NextResponse.json(
-          { error: "Gemini rejected the API key or this model is not available to the key's project. Check the key in Google AI Studio and confirm the project has Free Tier access." },
+          { error: `Gemini authentication/access error (HTTP ${response.status}): ${providerError}` },
           { status: 502 }
         );
       }
+
       return NextResponse.json(
-        { error: "Gemini could not complete the request. Check the API key, model availability and Google AI Studio status." },
+        { error: `Gemini API error (HTTP ${response.status}): ${providerError}` },
         { status: 502 }
       );
     }
 
     const script = getText(data);
     if (!script) {
-      return NextResponse.json({ error: "Gemini returned an empty response. Please try again." }, { status: 502 });
+      const responseStatus = data && typeof data === "object" && "status" in data
+        ? String((data as { status?: unknown }).status ?? "unknown")
+        : "unknown";
+      console.error("[Gemini API] Successful HTTP response contained no text", {
+        model: GEMINI_MODEL,
+        interactionStatus: responseStatus
+      });
+      return NextResponse.json(
+        { error: `Gemini returned no script text (interaction status: ${responseStatus}). Please retry.` },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json({ script, model: GEMINI_MODEL });
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
+    console.error("[Gemini API] Request handler failed", {
+      errorName: error instanceof Error ? error.name : "UnknownError"
+    });
     return NextResponse.json(
       { error: timedOut ? "Script generation timed out. Please try again." : "Unable to process this request. Please try again." },
       { status: timedOut ? 504 : 500 }
